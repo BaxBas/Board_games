@@ -10,6 +10,8 @@ public class DiceRollScript : MonoBehaviour
     public bool isLanded = false;
     public bool firstThrow = false;
     public bool isRolling = false;
+    public int rollCount = 0;
+    public bool canReroll = false;
 
     void Awake()
     {
@@ -28,8 +30,7 @@ public class DiceRollScript : MonoBehaviour
     void Update()
     {
         if(rb != null)
-            if(Input.GetMouseButtonDown(0) && isLanded || 
-                Input.GetMouseButtonDown(0) && !firstThrow)
+            if (Input.GetMouseButtonDown(0) && (isLanded || !firstThrow || canReroll))
             {
                 Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
                 RaycastHit hit;
@@ -47,6 +48,7 @@ public class DiceRollScript : MonoBehaviour
 
     public void RollDice()
     {
+        rollCount++;
         firstThrow = true;
         isRolling = true;
         rb.isKinematic = false;

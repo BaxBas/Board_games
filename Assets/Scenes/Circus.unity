@@ -1695,6 +1695,8 @@ MonoBehaviour:
   isLanded: 0
   firstThrow: 0
   isRolling: 0
+  rollCount: 0
+  canReroll: 0
 --- !u!1 &888729526
 GameObject:
   m_ObjectHideFlags: 0
@@ -1953,10 +1955,10 @@ Transform:
   - {fileID: 768852683}
   - {fileID: 329506762}
   - {fileID: 574611581}
-  - {fileID: 2140697167}
-  - {fileID: 2127443376}
-  - {fileID: 64827414}
   - {fileID: 2008628977}
+  - {fileID: 64827414}
+  - {fileID: 2127443376}
+  - {fileID: 2140697167}
   - {fileID: 1674037178}
   - {fileID: 1185544950}
   - {fileID: 1019488780}
@@ -3668,6 +3670,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   delayBetweenTurns: 0.5
   cameraFollow: {fileID: 978333041}
+  stuckTimeout: 5
+  autoRerollWhenStuck: 0
 --- !u!1 &1819038058
 GameObject:
   m_ObjectHideFlags: 0

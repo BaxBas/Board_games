@@ -15,9 +15,16 @@ public class PlayerMovementScript : MonoBehaviour
     [Tooltip("Turn the character towards the next tile. Turn off if you use flat sprites.")]
     [SerializeField] private bool rotateToFaceTile = true;
 
+    [Header("Sprite Flipping")]
+    [Tooltip("Flip the sprite to face the direction it walks, as seen from the camera.")]
+    [SerializeField] private bool flipSprite = true;
+    [Tooltip("Tick if the sprite artwork faces right by default. Untick if it faces left.")]
+    [SerializeField] private bool spriteFacesRight = true;
+    [SerializeField] private SpriteRenderer spriteRenderer;
+
     [Header("Animation")]
     [SerializeField] private Animator animator;
-    [SerializeField] private string walkingBool = "walk";
+    [SerializeField] private string walkingBool = "walking";
     [SerializeField] private string idleBool = "idle";
 
     public int CurrentTileIndex { get; private set; } = 0;
@@ -27,6 +34,8 @@ public class PlayerMovementScript : MonoBehaviour
     {
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
     }
 
     // Call this when the player is spawned, if tiles are assigned at runtime.
@@ -79,6 +88,8 @@ public class PlayerMovementScript : MonoBehaviour
         if (rotateToFaceTile && dir.sqrMagnitude > 0.001f)
             transform.rotation = Quaternion.LookRotation(dir);
 
+        FlipTowards(dir);
+
         while ((transform.position - target).sqrMagnitude > 0.0001f)
         {
             transform.position = Vector3.MoveTowards(
@@ -87,6 +98,22 @@ public class PlayerMovementScript : MonoBehaviour
         }
 
         transform.position = target;
+    }
+
+    // Flips the sprite depending on whether the move goes right or left on the screen.
+    private void FlipTowards(Vector3 worldDir)
+    {
+        if (!flipSprite || spriteRenderer == null || Camera.main == null) return;
+
+        Vector3 camRight = Camera.main.transform.right;
+        camRight.y = 0f;
+        float side = Vector3.Dot(worldDir.normalized, camRight.normalized);
+
+        // Moving mostly towards/away from the camera: keep the current facing.
+        if (Mathf.Abs(side) < 0.2f) return;
+
+        bool movingRight = side > 0f;
+        spriteRenderer.flipX = spriteFacesRight ? !movingRight : movingRight;
     }
 
     private void SetWalking(bool walking)
