@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8252929743776473998}
   - component: {fileID: 6570377673870979632}
   - component: {fileID: 7735836142568159754}
+  - component: {fileID: 7184030914873603699}
   m_Layer: 0
   m_Name: NameField
   m_TagString: Untagged
@@ -176,6 +177,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 6570377673870979632}
   m_maskType: 0
+--- !u!114 &7184030914873603699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5299195931870447851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1
 --- !u!1 &7054296783347388506
 GameObject:
   m_ObjectHideFlags: 0
@@ -189,6 +203,7 @@ GameObject:
   - component: {fileID: 8397495869148306222}
   - component: {fileID: 43632825928828728}
   - component: {fileID: 2688481380100643468}
+  - component: {fileID: 3740135612217632034}
   m_Layer: 0
   m_Name: Warrior1Player
   m_TagString: Untagged
@@ -317,7 +332,20 @@ MonoBehaviour:
   tileOffset: {x: 0, y: 0, z: 0}
   moveSpeed: 2
   loopBoard: 1
-  rotateToFaceTile: 1
+  rotateToFaceTile: 0
   animator: {fileID: 0}
   walkingBool: walk
   idleBool: idle
+--- !u!114 &3740135612217632034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7054296783347388506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4388582672819869220}
   - component: {fileID: 281224815342022995}
   - component: {fileID: 4871042722450040877}
+  - component: {fileID: 7987421343621647829}
   m_Layer: 0
   m_Name: NameField
   m_TagString: Untagged
@@ -176,6 +177,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 281224815342022995}
   m_maskType: 0
+--- !u!114 &7987421343621647829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 391466587340083556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1
 --- !u!1 &1550127009590058467
 GameObject:
   m_ObjectHideFlags: 0
@@ -189,6 +203,7 @@ GameObject:
   - component: {fileID: 1430479072814806734}
   - component: {fileID: 8351610700337227286}
   - component: {fileID: 1539142231754807381}
+  - component: {fileID: 3926334793991637869}
   m_Layer: 0
   m_Name: EvilManPlayer
   m_TagString: Untagged
@@ -333,7 +348,20 @@ MonoBehaviour:
   tileOffset: {x: 0, y: 0, z: 0}
   moveSpeed: 2
   loopBoard: 1
-  rotateToFaceTile: 1
+  rotateToFaceTile: 0
   animator: {fileID: 0}
   walkingBool: walk
   idleBool: idle
+--- !u!114 &3926334793991637869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1550127009590058467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1

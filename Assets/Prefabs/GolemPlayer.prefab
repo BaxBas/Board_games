@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6609469853967960869}
   - component: {fileID: 4286897317362576377}
   - component: {fileID: 4231242467796168714}
+  - component: {fileID: 6978005400790259233}
   m_Layer: 0
   m_Name: NameField
   m_TagString: Untagged
@@ -176,6 +177,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 4286897317362576377}
   m_maskType: 0
+--- !u!114 &6978005400790259233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693465909897345729}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1
 --- !u!1 &2110508674848079130
 GameObject:
   m_ObjectHideFlags: 0
@@ -189,6 +203,7 @@ GameObject:
   - component: {fileID: 4569068983523703555}
   - component: {fileID: 6288565261294162187}
   - component: {fileID: 5782800560423085324}
+  - component: {fileID: 4462700654504413316}
   m_Layer: 0
   m_Name: GolemPlayer
   m_TagString: Untagged
@@ -317,7 +332,20 @@ MonoBehaviour:
   tileOffset: {x: 0, y: 0, z: 0}
   moveSpeed: 2
   loopBoard: 1
-  rotateToFaceTile: 1
+  rotateToFaceTile: 0
   animator: {fileID: 0}
   walkingBool: walk
   idleBool: idle
+--- !u!114 &4462700654504413316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2110508674848079130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1

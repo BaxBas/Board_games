@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8999502538878468615}
   - component: {fileID: 8800959671550996988}
   - component: {fileID: 1402009651731875067}
+  - component: {fileID: 2837999721724756934}
   m_Layer: 0
   m_Name: Warrior2Player
   m_TagString: Untagged
@@ -141,10 +142,23 @@ MonoBehaviour:
   tileOffset: {x: 0, y: 0, z: 0}
   moveSpeed: 2
   loopBoard: 1
-  rotateToFaceTile: 1
+  rotateToFaceTile: 0
   animator: {fileID: 0}
   walkingBool: walk
   idleBool: idle
+--- !u!114 &2837999721724756934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 738297321393492234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1
 --- !u!1 &4672359893720334198
 GameObject:
   m_ObjectHideFlags: 0
@@ -156,6 +170,7 @@ GameObject:
   - component: {fileID: 1110632613321971834}
   - component: {fileID: 4997512128063499743}
   - component: {fileID: 3482702576883995442}
+  - component: {fileID: 2451176878399252431}
   m_Layer: 0
   m_Name: NameField
   m_TagString: Untagged
@@ -321,3 +336,16 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 4997512128063499743}
   m_maskType: 0
+--- !u!114 &2451176878399252431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4672359893720334198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1

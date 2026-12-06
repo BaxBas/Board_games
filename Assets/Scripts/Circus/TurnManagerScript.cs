@@ -6,6 +6,7 @@ using UnityEngine;
 public class TurnManagerScript : MonoBehaviour
 {
     [SerializeField] private float delayBetweenTurns = 0.5f;
+    [SerializeField] private CameraFollowScript cameraFollow;
 
     private DiceRollScript dice;
     private List<PlayerMovementScript> players;
@@ -36,7 +37,8 @@ public class TurnManagerScript : MonoBehaviour
             PlayerMovementScript player = players[CurrentPlayerIndex];
             OnTurnStarted?.Invoke(CurrentPlayerIndex);
 
-            // 1. Wait for the current player to click the dice
+            // 1. Wait for the current player to click the dice (camera on the dice)
+            if (cameraFollow != null) cameraFollow.FollowDice(dice.transform);
             dice.isRolling = false;
             dice.enabled = true;
             yield return new WaitUntil(() => dice.isRolling);
@@ -46,7 +48,8 @@ public class TurnManagerScript : MonoBehaviour
             yield return new WaitForSeconds(0.2f);
             yield return new WaitUntil(() => dice.isLanded);
 
-            // 3. Move the current player
+            // 3. Move the current player (camera switches to them)
+            if (cameraFollow != null) cameraFollow.FollowPlayer(player.transform);
             if (int.TryParse(dice.diceFaceNumb, out int steps))
                 player.MoveSteps(steps);
             else

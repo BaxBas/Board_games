@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 3132413011069338845}
   - component: {fileID: 4756424511316573861}
   - component: {fileID: 1937420623699433767}
+  - component: {fileID: 5356592612722372514}
+  - component: {fileID: 2182990109933995026}
   m_Layer: 0
   m_Name: NameField
   m_TagString: Untagged
@@ -176,6 +178,32 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 4756424511316573861}
   m_maskType: 0
+--- !u!114 &5356592612722372514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5833151759392151896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 0
+--- !u!114 &2182990109933995026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5833151759392151896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1
 --- !u!1 &7043602033853206010
 GameObject:
   m_ObjectHideFlags: 0
@@ -189,6 +217,7 @@ GameObject:
   - component: {fileID: 8152557619990342868}
   - component: {fileID: 5370927692808137967}
   - component: {fileID: -7221437094903075451}
+  - component: {fileID: 5192017823511140433}
   m_Layer: 0
   m_Name: FallenAngel2Player
   m_TagString: Untagged
@@ -317,7 +346,20 @@ MonoBehaviour:
   tileOffset: {x: 0, y: 0, z: 0}
   moveSpeed: 2
   loopBoard: 1
-  rotateToFaceTile: 1
+  rotateToFaceTile: 0
   animator: {fileID: 0}
   walkingBool: walk
   idleBool: idle
+--- !u!114 &5192017823511140433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7043602033853206010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a177f875438e3ec4b99c9d507d79d2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  yAxisOnly: 1
