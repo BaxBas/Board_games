@@ -9,6 +9,7 @@ public class DiceRollScript : MonoBehaviour
     public string diceFaceNumb;
     public bool isLanded = false;
     public bool firstThrow = false;
+    public bool isRolling = false;
 
     void Awake()
     {
@@ -20,10 +21,7 @@ public class DiceRollScript : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         rb.isKinematic = true;
         pos = transform.position;
-        transform.rotation = new Quaternion(
-            Random.Range(0, 360), 
-            Random.Range(0, 360), 
-            Random.Range(0, 360), 0);
+        transform.rotation = Random.rotation;
     }
 
     
@@ -47,8 +45,10 @@ public class DiceRollScript : MonoBehaviour
             }
     }
 
-    private void RollDice()
+    public void RollDice()
     {
+        firstThrow = true;
+        isRolling = true;
         rb.isKinematic = false;
         forceX = Random.Range(0, maxRandForce);
         forceY = Random.Range(0, maxRandForce);
@@ -62,6 +62,7 @@ public class DiceRollScript : MonoBehaviour
         rb.isKinematic = true;
         firstThrow = false;
         isLanded = false;
+        isRolling = false;
         transform.position = pos;
     }
 }

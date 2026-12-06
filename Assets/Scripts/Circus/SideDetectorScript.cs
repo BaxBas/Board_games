@@ -11,20 +11,30 @@ public class SideDetectorScript : MonoBehaviour
 
     private void OnTriggerStay(Collider other)
     {
-        if (diceRollScript != null)
+        if (diceRollScript == null)
         {
-            if (diceRollScript.GetComponent<Rigidbody>().linearVelocity 
-                == Vector3.zero)
-            {
-                diceRollScript.isLanded = true;
-                diceRollScript.diceFaceNumb = other.name;
-            }
-            else
+            Debug.LogError("DiceRollScript not found in the scene.");
+            return;
+        }
 
-                diceRollScript.isLanded = false;
+        Rigidbody diceRb = diceRollScript.GetComponent<Rigidbody>();
 
+        bool stopped = diceRb.IsSleeping() ||
+                       (diceRb.linearVelocity.sqrMagnitude < 0.01f &&
+                        diceRb.angularVelocity.sqrMagnitude < 0.01f);
+
+        Debug.Log($"[SideDetector] other={other.name} stopped={stopped} " +
+                  $"v={diceRb.linearVelocity.sqrMagnitude:F4} " +
+                  $"w={diceRb.angularVelocity.sqrMagnitude:F4}", this);
+
+        if (stopped)
+        {
+            diceRollScript.isLanded = true;
+            diceRollScript.diceFaceNumb = other.name;
         }
         else
-            Debug.LogError("DiceRollScript not found in the scene.");
+        {
+            diceRollScript.isLanded = false;
+        }
     }
 }

@@ -188,6 +188,7 @@ GameObject:
   - component: {fileID: 4610692705249838926}
   - component: {fileID: 8152557619990342868}
   - component: {fileID: 5370927692808137967}
+  - component: {fileID: -7221437094903075451}
   m_Layer: 0
   m_Name: FallenAngel2Player
   m_TagString: Untagged
@@ -300,3 +301,23 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-7221437094903075451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7043602033853206010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e784a0d9242d4464fa1a4f4692f396e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  tiles: []
+  tileOffset: {x: 0, y: 0, z: 0}
+  moveSpeed: 2
+  loopBoard: 1
+  rotateToFaceTile: 1
+  animator: {fileID: 0}
+  walkingBool: walk
+  idleBool: idle

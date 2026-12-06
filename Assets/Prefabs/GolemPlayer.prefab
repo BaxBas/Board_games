@@ -188,6 +188,7 @@ GameObject:
   - component: {fileID: 207184337505986469}
   - component: {fileID: 4569068983523703555}
   - component: {fileID: 6288565261294162187}
+  - component: {fileID: 5782800560423085324}
   m_Layer: 0
   m_Name: GolemPlayer
   m_TagString: Untagged
@@ -300,3 +301,23 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5782800560423085324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2110508674848079130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e784a0d9242d4464fa1a4f4692f396e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  tiles: []
+  tileOffset: {x: 0, y: 0, z: 0}
+  moveSpeed: 2
+  loopBoard: 1
+  rotateToFaceTile: 1
+  animator: {fileID: 0}
+  walkingBool: walk
+  idleBool: idle
