@@ -4876,6 +4876,10 @@ MonoBehaviour:
   - {fileID: 1550127009590058467, guid: 40349e908ac205645b4748881e9aeab9, type: 3}
   - {fileID: 4702320892261192821, guid: 3b1c458bdb9abb0499d5497403ca7f5e, type: 3}
   - {fileID: 7043602033853206010, guid: 48595df7930ca7748802c939f3adf299, type: 3}
+  - {fileID: 2110508674848079130, guid: af1658c807ec39e44b7f9ac85d1ca42e, type: 3}
+  - {fileID: 7237041927406219943, guid: 9906197ffad5d174da9bdc40ef8d3669, type: 3}
+  - {fileID: 7054296783347388506, guid: 1b1f1f9512d8ba74d8cd73aac3db61e8, type: 3}
+  - {fileID: 738297321393492234, guid: df2384151453cfe438dd365de9ce1f1e, type: 3}
   spawnPoint: {fileID: 1042737533}
   tilesParent: {fileID: 972578091}
   turnManager: {fileID: 1732060556}

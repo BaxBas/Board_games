@@ -4,15 +4,12 @@ using UnityEngine;
 public class PlayerScript : MonoBehaviour
 {
     public GameObject[] playerPrefabs;
-    int characterIndex;
     public GameObject spawnPoint;
     [Tooltip("Parent object holding the 16 tiles. Child order = walking order.")]
     public Transform tilesParent;
     public TurnManagerScript turnManager;
-
-    int[] otherPlayers;
-    int otherPlayersIndex;
-    private const string playerNameTxt = "playerNames";
+    [Tooltip("Spacing between players on the starting tile.")]
+    public Vector3 spawnSpacing = new Vector3(0.2f, 0f, 0.08f);
 
     void Start()
     {
@@ -21,34 +18,23 @@ public class PlayerScript : MonoBehaviour
         for (int i = 0; i < tiles.Length; i++)
             tiles[i] = tilesParent.GetChild(i);
 
+        int playerCount = PlayerPrefs.GetInt("PlayerCount", 2);
         List<PlayerMovementScript> spawned = new List<PlayerMovementScript>();
 
-        characterIndex = PlayerPrefs.GetInt("SelectedCharacter", 0);
-        GameObject mainCharacter = Instantiate(
-            playerPrefabs[characterIndex], spawnPoint.transform.position,
-            Quaternion.identity);
-
-        mainCharacter.GetComponent<NameScript>().SetPlayerName(
-            PlayerPrefs.GetString("PlayerName", "PlayerName"));
-        spawned.Add(SetupMovement(mainCharacter, tiles));
-
-        otherPlayers = new int[PlayerPrefs.GetInt("PlayerCount")];
-        string[] nameArray = ReadLinesFromFile(playerNameTxt);
-
-        for (int i = 0; i < otherPlayers.Length - 1; i++)
+        for (int i = 0; i < playerCount; i++)
         {
-            spawnPoint.transform.position += new Vector3(0.2f, 0, 0.08f);
-            otherPlayersIndex = Random.Range(0, playerPrefabs.Length);
-            GameObject character = Instantiate(
-                playerPrefabs[otherPlayersIndex],
-                spawnPoint.transform.position,
-                Quaternion.identity);
+            int characterIndex = PlayerPrefs.GetInt("Player" + i + "_Character", 0);
+            string playerName = PlayerPrefs.GetString("Player" + i + "_Name", "Player " + (i + 1));
 
-            character.GetComponent<NameScript>().SetPlayerName(
-                nameArray[Random.Range(0, nameArray.Length)]);
+            Vector3 position = spawnPoint.transform.position + spawnSpacing * i;
+            GameObject character = Instantiate(
+                playerPrefabs[characterIndex], position, Quaternion.identity);
+
+            character.GetComponent<NameScript>().SetPlayerName(playerName);
             spawned.Add(SetupMovement(character, tiles));
         }
 
+        // Players take turns in the order they were entered in the menu
         turnManager.StartGame(spawned);
     }
 
@@ -63,21 +49,5 @@ public class PlayerScript : MonoBehaviour
         Vector3 offset = character.transform.position - tiles[0].position;
         movement.Setup(tiles, offset);
         return movement;
-    }
-
-    string[] ReadLinesFromFile(string playerNameTxt)
-    {
-        TextAsset textAsset = Resources.Load<TextAsset>(playerNameTxt);
-
-        if (textAsset != null)
-        {
-            return textAsset.text.Split(new[] { '\r', '\n' },
-                System.StringSplitOptions.RemoveEmptyEntries);
-        }
-        else
-        {
-            Debug.LogError("Failed to load player names from " + playerNameTxt);
-            return new string[0];
-        }
     }
 }

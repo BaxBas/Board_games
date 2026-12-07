@@ -5,38 +5,33 @@ using System;
 
 public class SceneChangerScript : MonoBehaviour
 {
-
     public SaveLoadScript saveLoadScript;
     public FadeScript fadeScript;
 
-
     public void CLoseGame()
     {
-        StartCoroutine(Delay("quit", -1, "", -1));
+        StartCoroutine(Delay("quit", null, null, -1));
     }
 
-    public IEnumerator Delay(string action, int charIndex, string playerName, int playerCount)
+    public IEnumerator Delay(string action, int[] charIndices, string[] playerNames, int playerCount)
     {
         if (string.Equals(action, "quit", StringComparison.OrdinalIgnoreCase))
         {
             yield return new WaitForSeconds(0.5f);
             PlayerPrefs.DeleteAll();
 
-            if (UnityEditor.EditorApplication.isPlaying)
-                UnityEditor.EditorApplication.isPlaying = false;
-            else
-            {
-                yield return fadeScript.FadeOut(0.1f); // !!!
-                Application.Quit();
-            }
-
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            yield return fadeScript.FadeOut(0.1f);
+            Application.Quit();
+#endif
         }
         else if (string.Equals(action, "play", StringComparison.OrdinalIgnoreCase))
         {
-            yield return fadeScript.FadeOut(0.1f); //!!!
-            saveLoadScript.SavePlayerData(charIndex, playerName, playerCount);
+            yield return fadeScript.FadeOut(0.1f);
+            saveLoadScript.SavePlayerData(charIndices, playerNames, playerCount);
             SceneManager.LoadScene(1, LoadSceneMode.Single);
-
         }
         else if (string.Equals(action, "menu", StringComparison.OrdinalIgnoreCase))
         {
@@ -47,6 +42,6 @@ public class SceneChangerScript : MonoBehaviour
 
     public void ToMainMenu()
     {
-        StartCoroutine(Delay("menu", -1, "", -1));
+        StartCoroutine(Delay("menu", null, null, -1));
     }
 }

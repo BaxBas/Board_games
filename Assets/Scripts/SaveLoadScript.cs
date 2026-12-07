@@ -5,47 +5,42 @@ public class SaveLoadScript : MonoBehaviour
 {
     public string saveFileName = "playerData.json";
 
-
-    [SerializeField]
+    [System.Serializable]
     public class GameData
     {
-        public int characterIndex;
-        public string characterName;
+        public int[] characterIndices;
+        public string[] characterNames;
         public int playerCount;
     }
 
     private GameData gameData = new GameData();
 
-    public void SavePlayerData(int characterIndex, 
-        string characterName, int playerCount)
+    public void SavePlayerData(int[] characterIndices,
+        string[] characterNames, int playerCount)
     {
-        gameData.characterIndex = characterIndex;
-        gameData.characterName = characterName;
+        gameData.characterIndices = characterIndices;
+        gameData.characterNames = characterNames;
         gameData.playerCount = playerCount;
         string json = JsonUtility.ToJson(gameData);
         File.WriteAllText(Application.persistentDataPath + "/" + saveFileName, json);
-        Debug.Log("Player data saved to " + 
+        Debug.Log("Player data saved to " +
             Application.persistentDataPath + "/" + saveFileName);
     }
 
     public void LoadPlayerData()
     {
         string filePath = Application.persistentDataPath + "/" + saveFileName;
-        
+
         if (File.Exists(filePath))
         {
             string json = File.ReadAllText(filePath);
             gameData = JsonUtility.FromJson<GameData>(json);
-            Debug.Log("Player data loaded from " + filePath);
-            Debug.Log(
-                gameData.characterIndex + ", " 
-                + gameData.characterName + ", " 
-                + gameData.playerCount);
+            Debug.Log("Player data loaded from " + filePath + " (" +
+                gameData.playerCount + " players)");
         }
         else
         {
             Debug.LogWarning("Save file not found at " + filePath);
         }
     }
-
 }
