@@ -146,6 +146,20 @@ public class TurnManagerScript : MonoBehaviour
         List<string> names = ranking.Select(i => players[i].PlayerName).ToList();
         List<int> points = ranking.Select(i => stats[i].points).ToList();
 
+        // Save everyone's result for the leaderboard
+        List<LeaderboardStorage.Entry> entries = new List<LeaderboardStorage.Entry>();
+        foreach (int i in ranking)
+        {
+            entries.Add(new LeaderboardStorage.Entry
+            {
+                playerName = players[i].PlayerName,
+                points = stats[i].points,
+                badTiles = players[i].BadTileCount,
+                timeSeconds = stats[i].time
+            });
+        }
+        LeaderboardStorage.AddResults(entries);
+
         if (winScreen != null)
             winScreen.Show(names, points);
         else
