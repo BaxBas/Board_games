@@ -27,7 +27,7 @@ public class SideDetectorScript : MonoBehaviour
                   $"v={diceRb.linearVelocity.sqrMagnitude:F4} " +
                   $"w={diceRb.angularVelocity.sqrMagnitude:F4}", this);
 
-        if (stopped)
+        if (stopped && diceRollScript.hasMoved)
         {
             diceRollScript.isLanded = true;
             diceRollScript.diceFaceNumb = other.name;

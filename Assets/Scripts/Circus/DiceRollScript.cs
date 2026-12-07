@@ -12,6 +12,8 @@ public class DiceRollScript : MonoBehaviour
     public bool isRolling = false;
     public int rollCount = 0;
     public bool canReroll = false;
+    public bool hasMoved = false;
+    public bool inputEnabled = true;
 
     void Awake()
     {
@@ -29,7 +31,8 @@ public class DiceRollScript : MonoBehaviour
     
     void Update()
     {
-        if(rb != null)
+        if (!inputEnabled) return;
+        if (rb != null)
             if (Input.GetMouseButtonDown(0) && (isLanded || !firstThrow || canReroll))
             {
                 Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -46,9 +49,19 @@ public class DiceRollScript : MonoBehaviour
             }
     }
 
+    void FixedUpdate()
+    {
+        if (isRolling && !hasMoved && rb != null && !rb.isKinematic &&
+            rb.linearVelocity.sqrMagnitude > 0.05f)
+            hasMoved = true;
+    }
+
     public void RollDice()
     {
         rollCount++;
+        isLanded = false;
+        hasMoved = false;
+        diceFaceNumb = "";
         firstThrow = true;
         isRolling = true;
         rb.isKinematic = false;

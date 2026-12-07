@@ -8,6 +8,11 @@ public class TurnManagerScript : MonoBehaviour
     [SerializeField] private float delayBetweenTurns = 0.5f;
     [SerializeField] private CameraFollowScript cameraFollow;
 
+    [Header("Win screen")]
+    [SerializeField] private WinScreenScript winScreen;
+    [Tooltip("The game ends once this many players have reached the final tile.")]
+    [SerializeField] private int winnersNeeded = 3;
+
     [Header("Stuck dice")]
     [Tooltip("Seconds without landing on a side before the dice counts as stuck.")]
     [SerializeField] private float stuckTimeout = 5f;
@@ -16,6 +21,7 @@ public class TurnManagerScript : MonoBehaviour
 
     private DiceRollScript dice;
     private List<PlayerMovementScript> players;
+    private readonly List<PlayerMovementScript> finishedPlayers = new List<PlayerMovementScript>();
 
     public int CurrentPlayerIndex { get; private set; } = 0;
 
@@ -38,19 +44,29 @@ public class TurnManagerScript : MonoBehaviour
     private IEnumerator GameLoop()
     {
         CurrentPlayerIndex = 0;
+        finishedPlayers.Clear();
+        int needed = Mathf.Min(winnersNeeded, players.Count);
 
-        while (true)
+        while (finishedPlayers.Count < needed)
         {
             PlayerMovementScript player = players[CurrentPlayerIndex];
+
+            // Players who already reached the final tile no longer roll
+            if (player.HasFinished)
+            {
+                CurrentPlayerIndex = (CurrentPlayerIndex + 1) % players.Count;
+                continue;
+            }
+
             OnTurnStarted?.Invoke(CurrentPlayerIndex);
 
             // 1. Wait for the current player to click the dice (camera on the dice)
             if (cameraFollow != null) cameraFollow.FollowDice(dice.transform);
             dice.isRolling = false;
             dice.canReroll = false;
-            dice.enabled = true;
+            dice.inputEnabled = true;
             yield return new WaitUntil(() => dice.isRolling);
-            dice.enabled = false;               // no clicking while it rolls
+            dice.inputEnabled = false;               // no clicking while it rolls
 
             // 2. Wait for it to land, handling a stuck dice
             yield return WaitForLanding();
@@ -65,9 +81,30 @@ public class TurnManagerScript : MonoBehaviour
             yield return new WaitUntil(() => !player.IsMoving);
             yield return new WaitForSeconds(delayBetweenTurns);
 
-            // 4. Next player
+            // 4. Did they reach the final tile? Record their place.
+            if (player.HasFinished && !finishedPlayers.Contains(player))
+                finishedPlayers.Add(player);
+
+            // 5. Next player
             CurrentPlayerIndex = (CurrentPlayerIndex + 1) % players.Count;
         }
+
+        // Enough players have finished: show the results
+        dice.inputEnabled = false;
+
+        List<string> names = new List<string>();
+        foreach (PlayerMovementScript p in finishedPlayers)
+            names.Add(p.PlayerName);
+
+        if (winScreen != null)
+            winScreen.Show(names);
+        else
+            Debug.LogWarning("TurnManager: no WinScreenScript assigned.");
+    }
+
+    private bool HasLanded()
+    {
+        return dice.isLanded && dice.hasMoved && !string.IsNullOrEmpty(dice.diceFaceNumb);
     }
 
     private IEnumerator WaitForLanding()
@@ -76,17 +113,16 @@ public class TurnManagerScript : MonoBehaviour
         {
             int rollId = dice.rollCount;
 
-            // Short delay so a stale isLanded from the previous roll is ignored
-            yield return new WaitForSeconds(0.2f);
-            float timer = 0.2f;
+            // A landing only counts once the dice has actually moved this roll
+            float timer = 0f;
 
-            while (!dice.isLanded && timer < stuckTimeout)
+            while (!HasLanded() && timer < stuckTimeout)
             {
                 timer += Time.deltaTime;
                 yield return null;
             }
 
-            if (dice.isLanded) yield break;     // landed normally
+            if (HasLanded()) yield break;       // landed normally
 
             // Stuck
             OnDiceStuck?.Invoke();
@@ -99,12 +135,12 @@ public class TurnManagerScript : MonoBehaviour
 
             // Let the player click the dice again
             dice.canReroll = true;
-            dice.enabled = true;
-            yield return new WaitUntil(() => dice.rollCount != rollId || dice.isLanded);
+            dice.inputEnabled = true;
+            yield return new WaitUntil(() => dice.rollCount != rollId || HasLanded());
             dice.canReroll = false;
-            dice.enabled = false;
+            dice.inputEnabled = false;
 
-            if (dice.rollCount == rollId && dice.isLanded)
+            if (dice.rollCount == rollId && HasLanded())
                 yield break;                    // it settled on its own while waiting
             // otherwise the player re-rolled, so loop and wait again
         }

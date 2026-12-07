@@ -11,7 +11,6 @@ public class PlayerMovementScript : MonoBehaviour
 
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 2f;
-    [SerializeField] private bool loopBoard = true;
     [Tooltip("Turn the character towards the next tile. Turn off if you use flat sprites.")]
     [SerializeField] private bool rotateToFaceTile = true;
 
@@ -29,6 +28,18 @@ public class PlayerMovementScript : MonoBehaviour
 
     public int CurrentTileIndex { get; private set; } = 0;
     public bool IsMoving { get; private set; } = false;
+
+    public bool HasFinished => tiles != null && tiles.Length > 0 &&
+                               CurrentTileIndex >= tiles.Length - 1;
+
+    public string PlayerName
+    {
+        get
+        {
+            NameScript n = GetComponent<NameScript>();
+            return n != null ? n.PlayerName : name;
+        }
+    }
 
     void Awake()
     {
@@ -64,11 +75,7 @@ public class PlayerMovementScript : MonoBehaviour
         {
             int next = CurrentTileIndex + 1;
 
-            if (next >= tiles.Length)
-            {
-                if (!loopBoard) break;   // stop at the last tile
-                next = 0;
-            }
+            if (next >= tiles.Length) break;   // reached the final tile, stop here
 
             Vector3 target = tiles[next].position + tileOffset;
             yield return MoveTo(target);
