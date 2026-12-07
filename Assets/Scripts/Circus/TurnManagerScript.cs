@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using TMPro;
 using UnityEngine;
 
 public class TurnManagerScript : MonoBehaviour
@@ -8,10 +10,20 @@ public class TurnManagerScript : MonoBehaviour
     [SerializeField] private float delayBetweenTurns = 0.5f;
     [SerializeField] private CameraFollowScript cameraFollow;
 
+    [Header("Points")]
+    [SerializeField] private int startingPoints = 100;
+    [SerializeField] private float secondsPerPenalty = 30f;
+    [SerializeField] private int pointsLostPerPenalty = 5;
+    [SerializeField] private int pointsLostPerBadTile = 3;
+
+    [Header("Turn display")]
+    [Tooltip("Shows the current player's time as mm:ss.")]
+    [SerializeField] private TMP_Text timerText;
+    [Tooltip("Shows the current player's bad tile count. If empty, it's added under the timer text.")]
+    [SerializeField] private TMP_Text badTileText;
+
     [Header("Win screen")]
     [SerializeField] private WinScreenScript winScreen;
-    [Tooltip("The game ends once this many players have reached the final tile.")]
-    [SerializeField] private int winnersNeeded = 3;
 
     [Header("Stuck dice")]
     [Tooltip("Seconds without landing on a side before the dice counts as stuck.")]
@@ -19,9 +31,19 @@ public class TurnManagerScript : MonoBehaviour
     [Tooltip("If on, a stuck dice is re-rolled automatically. If off, the player re-clicks it.")]
     [SerializeField] private bool autoRerollWhenStuck = false;
 
+    private class PlayerStats
+    {
+        public float time;          // seconds spent on this player's own turns
+        public bool finished;
+        public int finishOrder;     // 0 = first to finish
+        public int points;
+    }
+
     private DiceRollScript dice;
     private List<PlayerMovementScript> players;
-    private readonly List<PlayerMovementScript> finishedPlayers = new List<PlayerMovementScript>();
+    private List<PlayerStats> stats;
+    private bool timing = false;
+    private int finishedCount = 0;
 
     public int CurrentPlayerIndex { get; private set; } = 0;
 
@@ -35,30 +57,47 @@ public class TurnManagerScript : MonoBehaviour
         dice = FindFirstObjectByType<DiceRollScript>();
     }
 
+    void Update()
+    {
+        if (players == null || stats == null) return;
+
+        // Only the current player's clock runs, and only during their own turn
+        if (timing)
+            stats[CurrentPlayerIndex].time += Time.deltaTime;
+
+        UpdateTurnDisplay();
+    }
+
     public void StartGame(List<PlayerMovementScript> spawnedPlayers)
     {
         players = spawnedPlayers;
+        stats = new List<PlayerStats>();
+        foreach (PlayerMovementScript p in players)
+            stats.Add(new PlayerStats { points = startingPoints });
+
         StartCoroutine(GameLoop());
     }
 
     private IEnumerator GameLoop()
     {
         CurrentPlayerIndex = 0;
-        finishedPlayers.Clear();
-        int needed = Mathf.Min(winnersNeeded, players.Count);
+        finishedCount = 0;
 
-        while (finishedPlayers.Count < needed)
+        // The game ends when every player has reached the final tile
+        while (finishedCount < players.Count)
         {
             PlayerMovementScript player = players[CurrentPlayerIndex];
+            PlayerStats playerStats = stats[CurrentPlayerIndex];
 
             // Players who already reached the final tile no longer roll
-            if (player.HasFinished)
+            if (playerStats.finished)
             {
                 CurrentPlayerIndex = (CurrentPlayerIndex + 1) % players.Count;
                 continue;
             }
 
             OnTurnStarted?.Invoke(CurrentPlayerIndex);
+            timing = true;
 
             // 1. Wait for the current player to click the dice (camera on the dice)
             if (cameraFollow != null) cameraFollow.FollowDice(dice.transform);
@@ -66,7 +105,7 @@ public class TurnManagerScript : MonoBehaviour
             dice.canReroll = false;
             dice.inputEnabled = true;
             yield return new WaitUntil(() => dice.isRolling);
-            dice.inputEnabled = false;               // no clicking while it rolls
+            dice.inputEnabled = false;          // no clicking while it rolls
 
             // 2. Wait for it to land, handling a stuck dice
             yield return WaitForLanding();
@@ -79,27 +118,65 @@ public class TurnManagerScript : MonoBehaviour
                 Debug.LogError("Could not read dice number from: " + dice.diceFaceNumb);
 
             yield return new WaitUntil(() => !player.IsMoving);
-            yield return new WaitForSeconds(delayBetweenTurns);
+            timing = false;                     // their turn is over
 
-            // 4. Did they reach the final tile? Record their place.
-            if (player.HasFinished && !finishedPlayers.Contains(player))
-                finishedPlayers.Add(player);
+            // 4. Did they reach the final tile? Lock in their points.
+            if (player.HasFinished)
+            {
+                playerStats.finished = true;
+                playerStats.finishOrder = finishedCount;
+                playerStats.points = CalculatePoints(playerStats, player);
+                finishedCount++;
+            }
+
+            yield return new WaitForSeconds(delayBetweenTurns);
 
             // 5. Next player
             CurrentPlayerIndex = (CurrentPlayerIndex + 1) % players.Count;
         }
 
-        // Enough players have finished: show the results
+        // Everyone has finished: rank by points, ties go to whoever finished first
         dice.inputEnabled = false;
 
-        List<string> names = new List<string>();
-        foreach (PlayerMovementScript p in finishedPlayers)
-            names.Add(p.PlayerName);
+        List<int> ranking = Enumerable.Range(0, players.Count)
+            .OrderByDescending(i => stats[i].points)
+            .ThenBy(i => stats[i].finishOrder)
+            .ToList();
+
+        List<string> names = ranking.Select(i => players[i].PlayerName).ToList();
+        List<int> points = ranking.Select(i => stats[i].points).ToList();
 
         if (winScreen != null)
-            winScreen.Show(names);
+            winScreen.Show(names, points);
         else
             Debug.LogWarning("TurnManager: no WinScreenScript assigned.");
+    }
+
+    // 100 points, minus 5 per full 30 seconds, minus 3 per bad tile, never below 0
+    private int CalculatePoints(PlayerStats s, PlayerMovementScript player)
+    {
+        int fullPenalties = Mathf.FloorToInt(s.time / secondsPerPenalty);
+        int points = startingPoints
+                     - fullPenalties * pointsLostPerPenalty
+                     - player.BadTileCount * pointsLostPerBadTile;
+        return Mathf.Max(0, points);
+    }
+
+    private void UpdateTurnDisplay()
+    {
+        int seconds = Mathf.FloorToInt(stats[CurrentPlayerIndex].time);
+        string time = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
+        int bad = players[CurrentPlayerIndex].BadTileCount;
+
+        if (badTileText != null)
+        {
+            if (timerText != null) timerText.text = time;
+            badTileText.text = bad.ToString();
+        }
+        else if (timerText != null)
+        {
+            timerText.text = time + "\nBad tiles: " + bad;
+        }
     }
 
     private bool HasLanded()

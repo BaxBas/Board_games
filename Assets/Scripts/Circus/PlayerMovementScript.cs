@@ -12,13 +12,13 @@ public class PlayerMovementScript : MonoBehaviour
     [SerializeField] private Vector3 tileOffset = Vector3.zero;
 
     [Header("Tile effects")]
-    [SerializeField] private int goodTileSteps = 2;
-    [SerializeField] private int badTileSteps = 4;
+    [SerializeField] private int goodTileSteps = 2;      // forward
+    [SerializeField] private int badTileSteps = 4;       // backward
     [Tooltip("Pause on the tile before the boost or setback happens.")]
     [SerializeField] private float effectPause = 0.4f;
     [Tooltip("A tile is good or bad if its material name contains these words (not case sensitive).")]
-    [SerializeField] private string goodMaterialKeyword = "grass";
-    [SerializeField] private string badMaterialKeyword = "bones";
+    [SerializeField] private string goodMaterialKeyword = "good";
+    [SerializeField] private string badMaterialKeyword = "bad";
 
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 2f;
@@ -39,6 +39,9 @@ public class PlayerMovementScript : MonoBehaviour
 
     public int CurrentTileIndex { get; private set; } = 0;
     public bool IsMoving { get; private set; } = false;
+
+    // How many times this player has landed on a bad tile
+    public int BadTileCount { get; private set; } = 0;
 
     public bool HasFinished => tiles != null && tiles.Length > 0 &&
                                CurrentTileIndex >= tiles.Length - 1;
@@ -92,6 +95,8 @@ public class PlayerMovementScript : MonoBehaviour
 
             if (type == TileType.Good || type == TileType.Bad)
             {
+                if (type == TileType.Bad) BadTileCount++;
+
                 SetWalking(false);
                 yield return new WaitForSeconds(effectPause);
                 SetWalking(true);
