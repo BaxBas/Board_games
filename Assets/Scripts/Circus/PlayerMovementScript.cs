@@ -3,11 +3,22 @@ using UnityEngine;
 
 public class PlayerMovementScript : MonoBehaviour
 {
+    private enum TileType { Normal, Good, Bad }
+
     [Header("Board")]
     [Tooltip("Tiles in walking order. Tile 0 is the one the spawn point sits on.")]
     [SerializeField] private Transform[] tiles;
     [Tooltip("Offset so the player stands on top of the tile, not inside it.")]
     [SerializeField] private Vector3 tileOffset = Vector3.zero;
+
+    [Header("Tile effects")]
+    [SerializeField] private int goodTileSteps = 2;
+    [SerializeField] private int badTileSteps = 4;
+    [Tooltip("Pause on the tile before the boost or setback happens.")]
+    [SerializeField] private float effectPause = 0.4f;
+    [Tooltip("A tile is good or bad if its material name contains these words (not case sensitive).")]
+    [SerializeField] private string goodMaterialKeyword = "grass";
+    [SerializeField] private string badMaterialKeyword = "bones";
 
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 2f;
@@ -49,7 +60,7 @@ public class PlayerMovementScript : MonoBehaviour
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
     }
 
-    // Call this when the player is spawned, if tiles are assigned at runtime.
+    // Call this when the player is spawned.
     public void Setup(Transform[] boardTiles, Vector3 offsetFromTile, int startIndex = 0)
     {
         tiles = boardTiles;
@@ -71,20 +82,56 @@ public class PlayerMovementScript : MonoBehaviour
         IsMoving = true;
         SetWalking(true);
 
-        for (int i = 0; i < steps; i++)
+        // The rolled number
+        yield return WalkTiles(steps);
+
+        // Good / bad tile effect (not applied on the final tile, and not chained)
+        if (!HasFinished)
         {
-            int next = CurrentTileIndex + 1;
+            TileType type = GetTileType(tiles[CurrentTileIndex]);
 
-            if (next >= tiles.Length) break;   // reached the final tile, stop here
+            if (type == TileType.Good || type == TileType.Bad)
+            {
+                SetWalking(false);
+                yield return new WaitForSeconds(effectPause);
+                SetWalking(true);
 
-            Vector3 target = tiles[next].position + tileOffset;
-            yield return MoveTo(target);
-
-            CurrentTileIndex = next;
+                yield return WalkTiles(type == TileType.Good ? goodTileSteps : -badTileSteps);
+            }
         }
 
         SetWalking(false);
         IsMoving = false;
+    }
+
+    // Walks tile by tile. Positive = forward, negative = backward. Stops at the board ends.
+    private IEnumerator WalkTiles(int amount)
+    {
+        int direction = amount > 0 ? 1 : -1;
+
+        for (int i = 0; i < Mathf.Abs(amount); i++)
+        {
+            int next = CurrentTileIndex + direction;
+            if (next < 0 || next >= tiles.Length) break;
+
+            yield return MoveTo(tiles[next].position + tileOffset);
+            CurrentTileIndex = next;
+        }
+    }
+
+    private TileType GetTileType(Transform tile)
+    {
+        Renderer r = tile.GetComponentInChildren<Renderer>();
+        if (r != null && r.sharedMaterial != null)
+        {
+            string matName = r.sharedMaterial.name.ToLower();
+            if (!string.IsNullOrEmpty(goodMaterialKeyword) && matName.Contains(goodMaterialKeyword.ToLower()))
+                return TileType.Good;
+            if (!string.IsNullOrEmpty(badMaterialKeyword) && matName.Contains(badMaterialKeyword.ToLower()))
+                return TileType.Bad;
+        }
+
+        return TileType.Normal;
     }
 
     private IEnumerator MoveTo(Vector3 target)

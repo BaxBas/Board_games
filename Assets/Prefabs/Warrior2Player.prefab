@@ -140,9 +140,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tiles: []
   tileOffset: {x: 0, y: 0, z: 0}
+  goodTileSteps: 2
+  badTileSteps: 4
+  effectPause: 0.4
+  goodMaterialKeyword: grass
+  badMaterialKeyword: bones
   moveSpeed: 2
-  loopBoard: 1
   rotateToFaceTile: 0
+  flipSprite: 1
+  spriteFacesRight: 1
+  spriteRenderer: {fileID: 0}
   animator: {fileID: 0}
   walkingBool: walk
   idleBool: idle
