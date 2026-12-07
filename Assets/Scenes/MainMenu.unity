@@ -9713,7 +9713,7 @@ MonoBehaviour:
           m_CallState: 2
         - m_Target: {fileID: 255394765}
           m_TargetAssemblyTypeName: SceneChangerScript, Assembly-CSharp
-          m_MethodName: ExitGame
+          m_MethodName: CLoseGame
           m_Mode: 1
           m_Arguments:
             m_ObjectArgument: {fileID: 0}

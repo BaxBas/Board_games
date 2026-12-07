@@ -14,6 +14,7 @@ public class DiceRollScript : MonoBehaviour
     public bool canReroll = false;
     public bool hasMoved = false;
     public bool inputEnabled = true;
+    public bool isPaused = false;
 
     void Awake()
     {
@@ -31,6 +32,7 @@ public class DiceRollScript : MonoBehaviour
     
     void Update()
     {
+        if (!inputEnabled || isPaused) return;
         if (!inputEnabled) return;
         if (rb != null)
             if (Input.GetMouseButtonDown(0) && (isLanded || !firstThrow || canReroll))
