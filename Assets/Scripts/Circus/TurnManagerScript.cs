@@ -135,8 +135,11 @@ public class TurnManagerScript : MonoBehaviour
             CurrentPlayerIndex = (CurrentPlayerIndex + 1) % players.Count;
         }
 
-        // Everyone has finished: rank by points, ties go to whoever finished first
+        // Everyone has finished: switch the dice off completely so it can't be clicked any more
         dice.inputEnabled = false;
+        dice.enabled = false;
+
+        // Rank by points, ties go to whoever finished first
 
         List<int> ranking = Enumerable.Range(0, players.Count)
             .OrderByDescending(i => stats[i].points)
