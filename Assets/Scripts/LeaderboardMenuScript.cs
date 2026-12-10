@@ -21,10 +21,34 @@ public class LeaderboardMenuScript : MonoBehaviour
 
     [SerializeField] private int maxEntries = 100;
 
+    [Header("Game mode switch")]
+    [Tooltip("The leaderboard title text. It changes with the game mode.")]
+    [SerializeField] private TMP_Text titleText;
+    [Tooltip("Mode names, in the order the arrows go through them. Must match the name used when saving.")]
+    [SerializeField] private string[] gameModeNames = { "Circus", "Monopoly" };
+    [Tooltip("Title shown for each mode, same order as the names. Leave empty to use '<name> Leaderboard'.")]
+    [SerializeField] private string[] gameModeTitles = { "Circus Leaderboard", "Monopoly Leaderboard" };
+
+    private int modeIndex = 0;
+
     void Awake()
     {
         if (leaderboardPanel != null)
             leaderboardPanel.SetActive(false);
+    }
+
+    // Hook to the right arrow
+    public void NextMode()
+    {
+        modeIndex = (modeIndex + 1) % gameModeNames.Length;
+        Refresh();
+    }
+
+    // Hook to the left arrow
+    public void PreviousMode()
+    {
+        modeIndex = (modeIndex - 1 + gameModeNames.Length) % gameModeNames.Length;
+        Refresh();
     }
 
     // Hook to the Leaderboard button
@@ -49,7 +73,9 @@ public class LeaderboardMenuScript : MonoBehaviour
         foreach (Transform child in contentParent)
             Destroy(child.gameObject);
 
-        List<LeaderboardStorage.Entry> scores = LeaderboardStorage.LoadSorted();
+        UpdateTitle();
+
+        List<LeaderboardStorage.Entry> scores = LeaderboardStorage.LoadSorted(CurrentMode());
 
         if (emptyMessage != null)
             emptyMessage.SetActive(scores.Count == 0);
@@ -67,6 +93,24 @@ public class LeaderboardMenuScript : MonoBehaviour
             Canvas.ForceUpdateCanvases();
             scrollRect.verticalNormalizedPosition = 1f;
         }
+    }
+
+    private string CurrentMode()
+    {
+        return gameModeNames[modeIndex];
+    }
+
+    private void UpdateTitle()
+    {
+        if (titleText == null) return;
+
+        bool hasCustomTitle = gameModeTitles != null &&
+                              modeIndex < gameModeTitles.Length &&
+                              !string.IsNullOrEmpty(gameModeTitles[modeIndex]);
+
+        titleText.text = hasCustomTitle
+            ? gameModeTitles[modeIndex]
+            : CurrentMode() + " Leaderboard";
     }
 
     private void FillRow(GameObject row, int rank, LeaderboardStorage.Entry entry)

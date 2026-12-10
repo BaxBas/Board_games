@@ -17,6 +17,12 @@ public class ChooseCharacterScript : MonoBehaviour
     [Tooltip("Panel with the character picker and name field. Must NOT be the object this script is on.")]
     public GameObject characterPanel;
 
+    [Header("Game mode")]
+    [Tooltip("The dropdown in the player count panel.")]
+    public TMP_Dropdown gameModeDropdown;
+    [Tooltip("Scene names in the same order as the dropdown options. Every scene must be in Build Settings.")]
+    public string[] gameSceneNames = { "Circus", "Monopoly" };
+
     [Header("Per-player step")]
     public TMP_Text playerTitleText;        // e.g. "Player 1 of 4"
     public TMP_Text confirmButtonText;      // shows "Next" or "Play"
@@ -175,7 +181,18 @@ public class ChooseCharacterScript : MonoBehaviour
             PlayerPrefs.SetString("Player" + i + "_Name", chosenNames[i]);
         }
 
+        // The scene that matches the selected game mode
+        string sceneName = null;
+        if (gameModeDropdown != null)
+        {
+            int mode = gameModeDropdown.value;
+            PlayerPrefs.SetInt("GameMode", mode);
+
+            if (gameSceneNames != null && mode >= 0 && mode < gameSceneNames.Length)
+                sceneName = gameSceneNames[mode];
+        }
+
         StartCoroutine(sceneChangerScript.Delay(
-            "play", chosenCharacters, chosenNames, playerCount));
+            "play", chosenCharacters, chosenNames, playerCount, sceneName));
     }
 }

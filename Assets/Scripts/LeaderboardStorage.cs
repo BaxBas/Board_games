@@ -4,20 +4,25 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// Saves and loads finished-game scores. Nothing to attach to an object:
-// call LeaderboardStorage.AddResults(...) to save and LeaderboardStorage.LoadSorted() to read.
+// Saves and loads finished-game scores for all game modes in one file.
+// Save:  LeaderboardStorage.AddResults(entries, "Circus");
+// Load:  LeaderboardStorage.LoadSorted("Circus");
 public static class LeaderboardStorage
 {
     private const string FileName = "leaderboard.json";
 
+    // Entries saved before game modes existed have no mode, and they came from the circus game
+    private const string LegacyMode = "Circus";
+
     [Serializable]
     public class Entry
     {
+        public string gameMode;
         public string playerName;
         public int points;
         public int badTiles;
         public float timeSeconds;
-        public string date;     // e.g. 2026-12-07 18:42
+        public string date;     // e.g. 2026-12-10 18:42
     }
 
     [Serializable]
@@ -29,7 +34,7 @@ public static class LeaderboardStorage
     private static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
 
     // Adds this game's results to the file (keeps everything from earlier games).
-    public static void AddResults(List<Entry> newEntries)
+    public static void AddResults(List<Entry> newEntries, string gameMode)
     {
         try
         {
@@ -38,6 +43,7 @@ public static class LeaderboardStorage
 
             foreach (Entry e in newEntries)
             {
+                e.gameMode = gameMode;
                 e.date = now;
                 data.entries.Add(e);
             }
@@ -51,13 +57,24 @@ public static class LeaderboardStorage
         }
     }
 
-    // All saved scores, highest points first (ties: faster time first).
-    public static List<Entry> LoadSorted()
+    // Scores of one game mode, highest points first (ties: faster time first).
+    // Pass null to get every mode together.
+    public static List<Entry> LoadSorted(string gameMode = null)
     {
-        return LoadData().entries
+        IEnumerable<Entry> entries = LoadData().entries;
+
+        if (gameMode != null)
+            entries = entries.Where(e => ModeOf(e) == gameMode);
+
+        return entries
             .OrderByDescending(e => e.points)
             .ThenBy(e => e.timeSeconds)
             .ToList();
+    }
+
+    private static string ModeOf(Entry e)
+    {
+        return string.IsNullOrEmpty(e.gameMode) ? LegacyMode : e.gameMode;
     }
 
     private static LeaderboardData LoadData()

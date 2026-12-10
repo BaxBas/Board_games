@@ -161,7 +161,7 @@ public class TurnManagerScript : MonoBehaviour
                 timeSeconds = stats[i].time
             });
         }
-        LeaderboardStorage.AddResults(entries);
+        LeaderboardStorage.AddResults(entries, "Circus");
 
         if (winScreen != null)
             winScreen.Show(names, points);

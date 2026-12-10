@@ -13,7 +13,7 @@ public class SceneChangerScript : MonoBehaviour
         StartCoroutine(Delay("quit", null, null, -1));
     }
 
-    public IEnumerator Delay(string action, int[] charIndices, string[] playerNames, int playerCount)
+    public IEnumerator Delay(string action, int[] charIndices, string[] playerNames, int playerCount, string sceneName = null)
     {
         if (string.Equals(action, "quit", StringComparison.OrdinalIgnoreCase))
         {
@@ -31,7 +31,12 @@ public class SceneChangerScript : MonoBehaviour
         {
             yield return fadeScript.FadeOut(0.1f);
             saveLoadScript.SavePlayerData(charIndices, playerNames, playerCount);
-            SceneManager.LoadScene(1, LoadSceneMode.Single);
+
+            // Load the scene picked in the game mode dropdown (scene 1 if none was given)
+            if (!string.IsNullOrEmpty(sceneName))
+                SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+            else
+                SceneManager.LoadScene(1, LoadSceneMode.Single);
         }
         else if (string.Equals(action, "menu", StringComparison.OrdinalIgnoreCase))
         {
