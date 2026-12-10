@@ -22,6 +22,10 @@ public class TurnManagerScript : MonoBehaviour
     [Tooltip("Shows the current player's bad tile count. If empty, it's added under the timer text.")]
     [SerializeField] private TMP_Text badTileText;
 
+    [Header("Leaderboard")]
+    [Tooltip("Name the scores are saved under. Use \"Circus\" in the circus scene and \"Monopoly\" in the other one.")]
+    [SerializeField] private string leaderboardGameMode = "Circus";
+
     [Header("Win screen")]
     [SerializeField] private WinScreenScript winScreen;
 
@@ -161,7 +165,7 @@ public class TurnManagerScript : MonoBehaviour
                 timeSeconds = stats[i].time
             });
         }
-        LeaderboardStorage.AddResults(entries, "Circus");
+        LeaderboardStorage.AddResults(entries, leaderboardGameMode);
 
         if (winScreen != null)
             winScreen.Show(names, points);

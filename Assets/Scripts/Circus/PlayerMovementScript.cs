@@ -55,8 +55,13 @@ public class PlayerMovementScript : MonoBehaviour
         }
     }
 
+    // Only exists in the quiz scene. If it's there, good tiles ask a question instead of boosting.
+    private QuizScript quiz;
+
     void Awake()
     {
+        quiz = FindFirstObjectByType<QuizScript>();
+
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
         if (spriteRenderer == null)
@@ -93,7 +98,12 @@ public class PlayerMovementScript : MonoBehaviour
         {
             TileType type = GetTileType(tiles[CurrentTileIndex]);
 
-            if (type == TileType.Good || type == TileType.Bad)
+            if (quiz != null)
+            {
+                // Quiz scene: good tile = question, wrong answer = jail
+                yield return QuizRoutine(type);
+            }
+            else if (type == TileType.Good || type == TileType.Bad)
             {
                 if (type == TileType.Bad) BadTileCount++;
 
@@ -107,6 +117,46 @@ public class PlayerMovementScript : MonoBehaviour
 
         SetWalking(false);
         IsMoving = false;
+    }
+
+    // Quiz scene: landing on a good tile asks a question. Right = nothing happens, the turn just ends.
+    // Wrong = walk to the jail tile and lose points (counted like a bad tile: 3 points each).
+    private IEnumerator QuizRoutine(TileType type)
+    {
+        if (type != TileType.Good) yield break;
+
+        SetWalking(false);
+        yield return new WaitForSeconds(effectPause);
+
+        bool correct = true;
+        yield return quiz.AskQuestion(result => correct = result);
+
+        if (correct) yield break;
+
+        BadTileCount++;
+
+        int jail = FindJailTileIndex();
+        if (jail < 0)
+        {
+            Debug.LogWarning("PlayerMovementScript: no jail (bad) tile found on the board.");
+            yield break;
+        }
+
+        if (jail != CurrentTileIndex)
+        {
+            SetWalking(true);
+            yield return WalkTiles(jail - CurrentTileIndex);
+        }
+    }
+
+    // The jail is the first tile with the bad material
+    private int FindJailTileIndex()
+    {
+        for (int i = 0; i < tiles.Length; i++)
+            if (GetTileType(tiles[i]) == TileType.Bad)
+                return i;
+
+        return -1;
     }
 
     // Walks tile by tile. Positive = forward, negative = backward. Stops at the board ends.
