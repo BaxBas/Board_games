@@ -40,6 +40,10 @@ public class PlayerMovementScript : MonoBehaviour
     public int CurrentTileIndex { get; private set; } = 0;
     public bool IsMoving { get; private set; } = false;
 
+    // Turns left to roll a way out of jail. 0 = not in jail.
+    public int JailTurnsRemaining { get; private set; } = 0;
+    public bool IsInJail => JailTurnsRemaining > 0;
+
     // How many times this player has landed on a bad tile
     public int BadTileCount { get; private set; } = 0;
 
@@ -82,6 +86,21 @@ public class PlayerMovementScript : MonoBehaviour
         if (IsMoving || steps <= 0 || tiles == null || tiles.Length == 0)
             return;
 
+        // In jail: only a 1 or 6 frees the player (and they move that number).
+        // Any other roll uses up one attempt and the player stays where they are.
+        if (IsInJail)
+        {
+            if (System.Array.IndexOf(quiz.jailEscapeRolls, steps) >= 0)
+            {
+                JailTurnsRemaining = 0;
+            }
+            else
+            {
+                JailTurnsRemaining--;
+                return;
+            }
+        }
+
         StartCoroutine(MoveRoutine(steps));
     }
 
@@ -120,7 +139,7 @@ public class PlayerMovementScript : MonoBehaviour
     }
 
     // Quiz scene: landing on a good tile asks a question. Right = nothing happens, the turn just ends.
-    // Wrong = walk to the jail tile and lose points (counted like a bad tile: 3 points each).
+    // Wrong = dash straight to the jail tile and lose points (counted like a bad tile: 3 points each).
     private IEnumerator QuizRoutine(TileType type)
     {
         if (type != TileType.Good) yield break;
@@ -142,11 +161,36 @@ public class PlayerMovementScript : MonoBehaviour
             yield break;
         }
 
+        JailTurnsRemaining = quiz.jailTurns;
+
         if (jail != CurrentTileIndex)
         {
             SetWalking(true);
-            yield return WalkTiles(jail - CurrentTileIndex);
+            yield return MoveStraightTo(tiles[jail].position + tileOffset, quiz.jailMoveDuration);
+            CurrentTileIndex = jail;
         }
+    }
+
+    // Moves in a straight line to the target in a fixed time, ignoring the tiles in between
+    private IEnumerator MoveStraightTo(Vector3 target, float duration)
+    {
+        Vector3 start = transform.position;
+
+        Vector3 dir = target - start;
+        dir.y = 0f;
+        if (rotateToFaceTile && dir.sqrMagnitude > 0.001f)
+            transform.rotation = Quaternion.LookRotation(dir);
+        FlipTowards(dir);
+
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            transform.position = Vector3.Lerp(start, target, t / duration);
+            yield return null;
+        }
+
+        transform.position = target;
     }
 
     // The jail is the first tile with the bad material

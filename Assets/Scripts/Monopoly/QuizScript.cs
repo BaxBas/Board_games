@@ -36,6 +36,14 @@ public class QuizScript : MonoBehaviour
     [Tooltip("How long the right/wrong colours show before the panel closes.")]
     [SerializeField] private float feedbackSeconds = 1.5f;
 
+    [Header("Jail settings")]
+    [Tooltip("Turns a jailed player gets to roll their way out. After this they're free on the next turn.")]
+    public int jailTurns = 3;
+    [Tooltip("Rolls that free a player from jail.")]
+    public int[] jailEscapeRolls = { 1, 6 };
+    [Tooltip("How long the straight dash to the jail tile takes, in seconds. 0 = instant.")]
+    public float jailMoveDuration = 0.3f;
+
     [Header("Questions")]
     [SerializeField] private List<Question> questions = DefaultQuestions();
 
