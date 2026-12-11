@@ -44,6 +44,16 @@ public class QuizScript : MonoBehaviour
     [Tooltip("How long the straight dash to the jail tile takes, in seconds. 0 = instant.")]
     public float jailMoveDuration = 0.3f;
 
+    [Header("Free skips")]
+    [Tooltip("The skip button in the quiz panel.")]
+    [SerializeField] private Button skipButton;
+    [Tooltip("The 'Free skips: x' text on the skip button.")]
+    [SerializeField] private TMP_Text skipCountText;
+    [Tooltip("A tile is a skip tile if its material name contains this word (not case sensitive).")]
+    public string skipMaterialKeyword = "ice";
+    [Tooltip("Free skips a player gets when landing on a skip tile.")]
+    public int skipsPerTile = 1;
+
     [Header("Questions")]
     [SerializeField] private List<Question> questions = DefaultQuestions();
 
@@ -54,15 +64,32 @@ public class QuizScript : MonoBehaviour
     {
         normalColors = new Color[answerButtons.Length];
         for (int i = 0; i < answerButtons.Length; i++)
-            normalColors[i] = answerButtons[i].image.color;
+            if (answerButtons[i] != null && answerButtons[i].image != null)
+                normalColors[i] = answerButtons[i].image.color;
 
         if (quizPanel != null)
             quizPanel.SetActive(false);
     }
 
-    // Shows a question and waits for an answer. onResult gets true if it was right.
-    public IEnumerator AskQuestion(Action<bool> onResult)
+    // Shows a question and waits for an answer. onResult gets true if it was right, or if the
+    // player used a free skip. The player is passed in for the free skip count.
+    public IEnumerator AskQuestion(PlayerMovementScript player, Action<bool> onResult)
     {
+        // Make sure the UI is set up. A missing reference must never freeze the game.
+        string problem = null;
+        if (quizPanel == null) problem = "Quiz Panel is not assigned";
+        else if (questionText == null) problem = "Question Text is not assigned";
+        else if (answerButtons == null || answerButtons.Length < 4) problem = "Answer Buttons needs the 4 answer buttons";
+        else
+            for (int i = 0; i < 4; i++)
+                if (answerButtons[i] == null) problem = "Answer Button " + (i + 1) + " is empty";
+
+        if (problem != null)
+        {
+            Debug.LogError("QuizScript: " + problem + ". The question was skipped.");
+            onResult?.Invoke(true);
+            yield break;
+        }
         if (questions == null || questions.Count == 0)
             questions = DefaultQuestions();
 
@@ -81,12 +108,14 @@ public class QuizScript : MonoBehaviour
         int chosen = -1;
         int correctButton = -1;
 
-        for (int b = 0; b < answerButtons.Length; b++)
+        for (int b = 0; b < order.Length; b++)
         {
             int answerIndex = order[b];
             if (answerIndex == q.correctIndex) correctButton = b;
 
-            answerButtons[b].GetComponentInChildren<TMP_Text>().text = q.answers[answerIndex];
+            TMP_Text answerLabel = answerButtons[b].GetComponentInChildren<TMP_Text>();
+            if (answerLabel != null) answerLabel.text = q.answers[answerIndex];
+            else Debug.LogError("QuizScript: Answer Button " + (b + 1) + " has no TMP text inside it.");
             answerButtons[b].image.color = normalColors[b];
             answerButtons[b].interactable = true;
 
@@ -95,14 +124,34 @@ public class QuizScript : MonoBehaviour
             answerButtons[b].onClick.AddListener(() => chosen = buttonIndex);
         }
 
+        // Free skip button: only usable while the player has skips left
+        bool skipped = false;
+        if (skipButton != null)
+        {
+            skipButton.onClick.RemoveAllListeners();
+            skipButton.onClick.AddListener(() => skipped = true);
+        }
+        UpdateSkipUI(player);
+
         quizPanel.SetActive(true);
 
-        // Wait for the player to pick an answer
-        yield return new WaitUntil(() => chosen >= 0);
+        // Wait for the player to pick an answer or use a skip
+        yield return new WaitUntil(() => chosen >= 0 || skipped);
+
+        if (skipped)
+        {
+            player.UseFreeSkip();
+            UpdateSkipUI(player);
+            quizPanel.SetActive(false);
+            onResult?.Invoke(true);             // no penalty, the turn just ends
+            yield break;
+        }
 
         // Show right / wrong
-        foreach (Button button in answerButtons)
-            button.interactable = false;
+        for (int i = 0; i < order.Length; i++)
+            answerButtons[i].interactable = false;
+        if (skipButton != null)
+            skipButton.interactable = false;
 
         answerButtons[correctButton].image.color = correctColor;
         if (chosen != correctButton)
@@ -112,6 +161,15 @@ public class QuizScript : MonoBehaviour
 
         quizPanel.SetActive(false);
         onResult?.Invoke(chosen == correctButton);
+    }
+
+    private void UpdateSkipUI(PlayerMovementScript player)
+    {
+        if (skipCountText != null)
+            skipCountText.text = "Free skips: " + player.FreeSkips;
+
+        if (skipButton != null)
+            skipButton.interactable = player.FreeSkips > 0;
     }
 
     // Goes through every question once (in random order) before any repeats

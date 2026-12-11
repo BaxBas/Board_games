@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class PlayerMovementScript : MonoBehaviour
 {
-    private enum TileType { Normal, Good, Bad }
+    private enum TileType { Normal, Good, Bad, Skip }
 
     [Header("Board")]
     [Tooltip("Tiles in walking order. Tile 0 is the one the spawn point sits on.")]
@@ -43,6 +43,10 @@ public class PlayerMovementScript : MonoBehaviour
     // Turns left to roll a way out of jail. 0 = not in jail.
     public int JailTurnsRemaining { get; private set; } = 0;
     public bool IsInJail => JailTurnsRemaining > 0;
+
+    // Free question skips collected from skip tiles (quiz scene)
+    public int FreeSkips { get; private set; } = 0;
+    public void UseFreeSkip() { if (FreeSkips > 0) FreeSkips--; }
 
     // How many times this player has landed on a bad tile
     public int BadTileCount { get; private set; } = 0;
@@ -142,13 +146,24 @@ public class PlayerMovementScript : MonoBehaviour
     // Wrong = dash straight to the jail tile and lose points (counted like a bad tile: 3 points each).
     private IEnumerator QuizRoutine(TileType type)
     {
+        Debug.Log("[Quiz] " + PlayerName + " landed on a " + type + " tile (tile " + CurrentTileIndex + ")");
+
+        // Skip tile: collect a free skip
+        if (type == TileType.Skip)
+        {
+            SetWalking(false);
+            yield return new WaitForSeconds(effectPause);
+            FreeSkips += quiz.skipsPerTile;
+            yield break;
+        }
+
         if (type != TileType.Good) yield break;
 
         SetWalking(false);
         yield return new WaitForSeconds(effectPause);
 
         bool correct = true;
-        yield return quiz.AskQuestion(result => correct = result);
+        yield return quiz.AskQuestion(this, result => correct = result);
 
         if (correct) yield break;
 
@@ -224,6 +239,12 @@ public class PlayerMovementScript : MonoBehaviour
         if (r != null && r.sharedMaterial != null)
         {
             string matName = r.sharedMaterial.name.ToLower();
+
+            // Skip tile (quiz scene only)
+            if (quiz != null && !string.IsNullOrEmpty(quiz.skipMaterialKeyword) &&
+                matName.Contains(quiz.skipMaterialKeyword.ToLower()))
+                return TileType.Skip;
+
             if (!string.IsNullOrEmpty(goodMaterialKeyword) && matName.Contains(goodMaterialKeyword.ToLower()))
                 return TileType.Good;
             if (!string.IsNullOrEmpty(badMaterialKeyword) && matName.Contains(badMaterialKeyword.ToLower()))
