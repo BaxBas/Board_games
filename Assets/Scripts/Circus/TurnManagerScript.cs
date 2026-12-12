@@ -31,6 +31,15 @@ public class TurnManagerScript : MonoBehaviour
     [Tooltip("Name the scores are saved under. Use \"Circus\" in the circus scene and \"Monopoly\" in the other one.")]
     [SerializeField] private string leaderboardGameMode = "Circus";
 
+    [Tooltip("Shows the current player's lap, like 'Lap 2/5'. Only used in the scene with a quiz (looping board).")]
+    [SerializeField] private TMP_Text lapText;
+
+    [Header("Counter label")]
+    [Tooltip("Label used in the scene without a quiz (circus).")]
+    [SerializeField] private string badTilesLabel = "Bad tiles";
+    [Tooltip("Label used in the scene with a quiz (monopoly).")]
+    [SerializeField] private string wrongAnswersLabel = "Wrong answers";
+
     [Header("Win screen")]
     [SerializeField] private WinScreenScript winScreen;
 
@@ -201,14 +210,32 @@ public class TurnManagerScript : MonoBehaviour
         string time = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
         int bad = players[CurrentPlayerIndex].BadTileCount;
 
+        // A scene with a QuizScript counts wrong answers, the other counts bad tiles
+        string label = quiz != null ? wrongAnswersLabel : badTilesLabel;
+        string badCount = label + ": " + bad;
+
+        // Lap counter (only for the looping board in the quiz scene)
+        if (lapText != null)
+        {
+            bool showLap = quiz != null;
+            if (lapText.gameObject.activeSelf != showLap)
+                lapText.gameObject.SetActive(showLap);
+
+            if (showLap)
+            {
+                int lap = Mathf.Min(players[CurrentPlayerIndex].LapsCompleted + 1, quiz.lapsToWin);
+                lapText.text = "Lap " + lap + "/" + quiz.lapsToWin;
+            }
+        }
+
         if (badTileText != null)
         {
             if (timerText != null) timerText.text = time;
-            badTileText.text = bad.ToString();
+            badTileText.text = badCount;
         }
         else if (timerText != null)
         {
-            timerText.text = time + "\nBad tiles: " + bad;
+            timerText.text = time + "\n" + badCount;
         }
     }
 

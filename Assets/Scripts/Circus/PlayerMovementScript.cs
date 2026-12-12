@@ -51,8 +51,19 @@ public class PlayerMovementScript : MonoBehaviour
     // How many times this player has landed on a bad tile
     public int BadTileCount { get; private set; } = 0;
 
-    public bool HasFinished => tiles != null && tiles.Length > 0 &&
-                               CurrentTileIndex >= tiles.Length - 1;
+    // Laps completed = how many times the player has reached the first tile (quiz scene only)
+    public int LapsCompleted { get; private set; } = 0;
+
+    // Circus: reaching the last tile. Quiz scene (looping board): reaching the first tile enough times.
+    public bool HasFinished
+    {
+        get
+        {
+            if (tiles == null || tiles.Length == 0) return false;
+            if (quiz != null) return LapsCompleted >= quiz.lapsToWin;
+            return CurrentTileIndex >= tiles.Length - 1;
+        }
+    }
 
     public string PlayerName
     {
@@ -226,10 +237,21 @@ public class PlayerMovementScript : MonoBehaviour
         for (int i = 0; i < Mathf.Abs(amount); i++)
         {
             int next = CurrentTileIndex + direction;
-            if (next < 0 || next >= tiles.Length) break;
+
+            if (quiz != null)
+                next = (next % tiles.Length + tiles.Length) % tiles.Length;   // the board loops
+            else if (next < 0 || next >= tiles.Length)
+                break;
 
             yield return MoveTo(tiles[next].position + tileOffset);
             CurrentTileIndex = next;
+
+            // Quiz scene: every arrival at the first tile is a finished lap
+            if (quiz != null && direction > 0 && next == 0)
+            {
+                LapsCompleted++;
+                if (HasFinished) break;     // last lap done: stop right on the first tile
+            }
         }
     }
 

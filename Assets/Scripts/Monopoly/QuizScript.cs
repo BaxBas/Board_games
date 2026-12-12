@@ -44,13 +44,17 @@ public class QuizScript : MonoBehaviour
     [Tooltip("How long the straight dash to the jail tile takes, in seconds. 0 = instant.")]
     public float jailMoveDuration = 0.3f;
 
+    [Header("Laps")]
+    [Tooltip("The board loops. A player finishes when they reach the first tile this many times.")]
+    public int lapsToWin = 5;
+
     [Header("Free skips")]
     [Tooltip("The skip button in the quiz panel.")]
     [SerializeField] private Button skipButton;
     [Tooltip("The 'Free skips: x' text on the skip button.")]
     [SerializeField] private TMP_Text skipCountText;
     [Tooltip("A tile is a skip tile if its material name contains this word (not case sensitive).")]
-    public string skipMaterialKeyword = "ice";
+    public string skipMaterialKeyword = "skip";
     [Tooltip("Free skips a player gets when landing on a skip tile.")]
     public int skipsPerTile = 1;
 
