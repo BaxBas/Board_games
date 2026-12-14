@@ -57,6 +57,23 @@ public static class LeaderboardStorage
         }
     }
 
+    // Deletes all saved scores of one game mode. Other modes are left untouched.
+    public static void ClearMode(string gameMode)
+    {
+        try
+        {
+            LeaderboardData data = LoadData();
+            int removed = data.entries.RemoveAll(e => ModeOf(e) == gameMode);
+
+            File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
+            Debug.Log("Leaderboard: deleted " + removed + " " + gameMode + " scores.");
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Could not clear leaderboard: " + ex.Message);
+        }
+    }
+
     // Scores of one game mode, highest points first (ties: faster time first).
     // Pass null to get every mode together.
     public static List<Entry> LoadSorted(string gameMode = null)
