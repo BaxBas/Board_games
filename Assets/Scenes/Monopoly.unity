@@ -19642,7 +19642,7 @@ MonoBehaviour:
     Gain 1 free question skip'
   finishTileMessage: 'Finish tile
 
-    Reach this tile on the last loop to finish
+    Reach this tile on the last lap to finish
     the game'
 --- !u!114 &1732060562
 MonoBehaviour:
@@ -19666,96 +19666,117 @@ MonoBehaviour:
   correctColor: {r: 0.25640798, g: 0.8113208, b: 0.25640798, a: 1}
   wrongColor: {r: 0.8207547, g: 0.15873085, b: 0.15873085, a: 1}
   feedbackSeconds: 1.5
-  lapsToWin: 1
+  lapsToWin: 3
   skipButton: {fileID: 50225667}
   skipCountText: {fileID: 1136611888}
   skipMaterialKeyword: ice
   skipsPerTile: 1
   questions:
-  - question: Which symbol is used to start a single-line comment in C#?
+  - question: "K\u0101 pareizi p\u0101rdefin\u0113t (override) b\u0101zes klases
+      metodi?"
     answers:
-    - //
-    - '##'
-    - <!--
-    - '**'
+    - "atst\u0101jot to pa\u0161u signat\u016Bru (prototipa sintaksi), bet pie\u0161\u0137irot
+      citu funkcionalit\u0101ti"
+    - "atst\u0101jot to pa\u0161u funkcionalit\u0101ti, bet pierakstot citu signat\u016Bru
+      (prototipa sintaksi)"
+    - "pamainot gan signat\u016Bru (prototipa sintaksi), gan funkcionalit\u0101ti"
+    - "pamainot tikai parametru tipu un/vai skaitu, bet atst\u0101jot funkcionalit\u0101ti"
     correctIndex: 0
-  - question: What does a loop do?
+  - question: "K\u0101d\u0101 mekl\u0113\u0161anas metod\u0113 mekl\u0113jamais elements
+      katr\u0101 iter\u0101cij\u0101 tiek sal\u012Bdzin\u0101ts ar vid\u0113jo apgabala
+      elementu un mekl\u0113jamais apgabals tiek samazin\u0101ts uz pusi?"
     answers:
-    - Repeats code
-    - Deletes a variable
-    - Stops the program
-    - Saves a file
-    correctIndex: 0
-  - question: Which data type stores whole numbers in C#?
+    - "turn\u012Bramekl\u0113\u0161an\u0101"
+    - "stohastiskaj\u0101 mekl\u0113\u0161an\u0101"
+    - "blokveidamekl\u0113\u0161an\u0101"
+    - "bin\u0101raj\u0101 mekl\u0113\u0161an\u0101"
+    correctIndex: 3
+  - question: "Kur\u0161 ir pareizs apgalvojums par bin\u0101ro koku?"
     answers:
-    - string
-    - int
-    - bool
-    - float
+    - "katram mezglam ir ne vair\u0101k k\u0101 divi priek\u0161te\u010Di"
+    - "katram mezglam ir ne vair\u0101k k\u0101 divi p\u0113cte\u010Di"
+    - "katram mezglam ir ne vair\u0101k k\u0101 divi b\u0113rni"
+    - "katram mezglam ir ne vair\u0101k k\u0101 divi vec\u0101ki"
+    correctIndex: 2
+  - question: "K\u0101das b\u016Bs veselo main\u012Bgo a, b un c v\u0113rt\u012Bbas
+      p\u0113c dot\u0101\nC++/C#/Java/Python programmas fragmenta izpildes?\na =
+      6; b = 15; c = 4;\na = b / a; b = b % a; c = b % c;"
+    answers:
+    - a = 2, b = 3, c = 3
+    - a = 3, b = 0, c = 3
+    - a = 3, b = 0, c = 0
+    - a = 2, b = 1, c = 1
+    correctIndex: 3
+  - question: "Kur\u0101 atmi\u0146as apgabal\u0101 glab\u0101j\u0101s dinamiskie
+      main\u012Bgie?"
+    answers:
+    - "stek\u0101 (stack)"
+    - "kaudz\u0113 (heap)"
+    - "statiskaj\u0101 atmi\u0146\u0101"
+    - "koda atmi\u0146\u0101"
     correctIndex: 1
-  - question: What is the result of 7 % 3 in most programming languages?
+  - question: "Nor\u0101diet nepareizo apgalvojumu par koku!"
     answers:
-    - 2
-    - 1
-    - 0
-    - 3
+    - "koks ir kompoz\u012Bcija no mezgliem (node) un \u0161\u0137autn\u0113m (edge)"
+    - "koks ir datu strukt\u016Bra"
+    - "mezgli glab\u0101 inform\u0101ciju"
+    - "koka mezglus var apstaig\u0101t ar ciklu pal\u012Bdz\u012Bbu"
+    correctIndex: 3
+  - question: "Kur\u0101 mas\u012Bva k\u0101rto\u0161anas metod\u0113 katram k elementam
+      vieta tiek mekl\u0113ta iepriek\u0161 sak\u0101rtotaj\u0101 virkn\u0113 no
+      k - 1 elementa?"
+    answers:
+    - "Bubble sort (burbu\u013Ca metode)"
+    - "Shell sort (\u0160ella metode, rest\u012Btes metode)"
+    - "Insertion sort (ievieto\u0161anas metode)"
+    - "Merge sort (sapl\u016Bdumu metode)"
+    correctIndex: 2
+  - question: "Kur\u0161 ir pareizs apgalvojums par bin\u0101r\u0101s mekl\u0113\u0161anas
+      koku (binary search tree)?"
+    answers:
+    - "kreis\u0101 b\u0113rna atsl\u0113ga ir maz\u0101ka par pa\u0161a mezgla atsl\u0113gu,
+      bet lab\u0101\u2013 liel\u0101k\u0101"
+    - "kreis\u0101 b\u0113rna atsl\u0113ga ir liel\u0101ka par pa\u0161a mezgla atsl\u0113gu,
+      bet lab\u0101\u2013 maz\u0101k\u0101"
+    - "mezglu atsl\u0113gas v\u0113rt\u012Bbas var atk\u0101rtoties"
+    - "koku lieto, lai pierakst\u012Btu aritm\u0113tisk\u0101s izteiksmes"
+    correctIndex: 0
+  - question: "K\u0101ds papildus nosac\u012Bjums pie datub\u0101\u017Eu tabulas,
+      kas jau ir otraj\u0101 norm\u0101lform\u0101 j\u0101iev\u0113ro, lai tabula
+      atrastos 3. norm\u0101lform\u0101?"
+    answers:
+    - "visiem laukiem j\u0101satur atom\u0101r\u0101s v\u0113rt\u012Bbas"
+    - "nedr\u012Bkst past\u0101v\u0113t funkcion\u0101l\u0101s atkar\u012Bbas starp
+      atsl\u0113gas lauku un citiem laukiem"
+    - "katram neatsl\u0113gas laukam ir j\u0101b\u016Bt atkar\u012Bgam no prim\u0101r\u0101s
+      atsl\u0113gas"
+    - "neviens t\u0101s neidentific\u0113jo\u0161s atrib\u016Bts nav atkar\u012Bgs
+      no cita neidentific\u0113jo\u0161a atrib\u016Bta"
+    correctIndex: 3
+  - question: "K\u0101du z\u012Bmi j\u0101izmanto HTML speci\u0101l\u0101 simbola
+      veido\u0161anai?"
+    answers:
+    - '&'
+    - '#'
+    - '*'
+    - simbols @
+    correctIndex: 0
+  - question: "Kur\u0161 HTML formas tags paredz\u0113ts lietot\u0101ja inform\u0101cijas
+      ievadei vair\u0101ku rindu lauk\u0101?"
+    answers:
+    - Input
+    - Textarea
+    - Form
+    - Table
     correctIndex: 1
-  - question: Which value can a bool variable have?
+  - question: "Kura no nosauktaj\u0101m test\u0113\u0161an\u0101m ir j\u0101veic
+      p\u0113d\u0113j\u0101?"
     answers:
-    - Any number
-    - true or false
-    - Only text
-    - Only 0
-    correctIndex: 1
-  - question: What is a bug?
-    answers:
-    - A mistake in the code
-    - A type of loop
-    - A fast computer
-    - A programming language
+    - "pie\u0146em\u0161anas (Acceptance testing)"
+    - "vien\u012Bbas test\u0113\u0161ana (Unit Testing)"
+    - "integr\u0101cijas test\u0113\u0161ana (Integration Testing)"
+    - "sist\u0113mas test\u0113\u0161ana (System Testing)"
     correctIndex: 0
-  - question: What does an if statement do?
-    answers:
-    - Runs code only when a condition is true
-    - Repeats code forever
-    - Creates a new file
-    - Closes the program
-    correctIndex: 0
-  - question: Which of these is a programming language?
-    answers:
-    - Python
-    - Photoshop
-    - Chrome
-    - Windows
-    correctIndex: 0
-  - question: What is an array?
-    answers:
-    - A collection of items stored in order
-    - A kind of error
-    - A single number
-    - A game engine
-    correctIndex: 0
-  - question: What does 'debugging' mean?
-    answers:
-    - Finding and fixing errors
-    - Adding new graphics
-    - Deleting all code
-    - Making the game faster
-    correctIndex: 0
-  - question: In C#, what does the keyword 'void' on a method mean?
-    answers:
-    - It returns nothing
-    - It returns a number
-    - It is private
-    - It runs forever
-    correctIndex: 0
-  - question: What is the index of the first item in an array in C#?
-    answers:
-    - 1
-    - 0
-    - -1
-    - 10
-    correctIndex: 1
 --- !u!114 &1732060563
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23980,8 +24001,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 7.1221, y: 281.84473}
-  m_SizeDelta: {x: 1260.6902, y: 269.8877}
+  m_AnchoredPosition: {x: 7.1221, y: 270.77588}
+  m_SizeDelta: {x: 1260.6902, y: 292.0253}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2137642102
 MonoBehaviour:
@@ -24005,8 +24026,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: This is the question
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9fbfb72e1d783414c8bdef3692f20380, type: 2}
-  m_sharedMaterial: {fileID: 5479805779897453701, guid: 9fbfb72e1d783414c8bdef3692f20380, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 5302535af1044152a457ed104f1f4b91, type: 2}
+  m_sharedMaterial: {fileID: 2164040, guid: 5302535af1044152a457ed104f1f4b91, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -24071,7 +24092,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &2137642103
