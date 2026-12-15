@@ -29,50 +29,19 @@ public class LeaderboardMenuScript : MonoBehaviour
     [Tooltip("Title shown for each mode, same order as the names. Leave empty to use '<name> Leaderboard'.")]
     [SerializeField] private string[] gameModeTitles = { "Circus Leaderboard", "Monopoly Leaderboard" };
 
-    [Header("Delete scores")]
-    [Tooltip("Optional 'are you sure?' panel. If empty, the scores are deleted right away. Keep it inactive in the scene.")]
-    [SerializeField] private GameObject confirmPanel;
-    [Tooltip("Optional text in the confirm panel.")]
-    [SerializeField] private TMP_Text confirmText;
-
     private int modeIndex = 0;
 
     void Awake()
     {
         if (leaderboardPanel != null)
             leaderboardPanel.SetActive(false);
-        if (confirmPanel != null)
-            confirmPanel.SetActive(false);
     }
 
-    // Hook to the delete button. Asks first if there is a confirm panel.
-    public void RequestClear()
+    // Hook to the delete button: deletes the scores of the mode currently shown
+    public void ClearCurrentScores()
     {
-        if (confirmPanel == null)
-        {
-            ConfirmClear();
-            return;
-        }
-
-        if (confirmText != null)
-            confirmText.text = "Delete all " + CurrentMode() + " scores?\nThis can't be undone.";
-
-        confirmPanel.SetActive(true);
-    }
-
-    // Hook to the "Yes" button in the confirm panel
-    public void ConfirmClear()
-    {
-        if (confirmPanel != null) confirmPanel.SetActive(false);
-
-        LeaderboardStorage.ClearMode(CurrentMode());
+        SaveLoadScript.ClearScores(CurrentMode());
         Refresh();
-    }
-
-    // Hook to the "No" button in the confirm panel
-    public void CancelClear()
-    {
-        if (confirmPanel != null) confirmPanel.SetActive(false);
     }
 
     // Hook to the right arrow
@@ -101,7 +70,6 @@ public class LeaderboardMenuScript : MonoBehaviour
     // Hook to the leaderboard's Back/Close button
     public void Close()
     {
-        if (confirmPanel != null) confirmPanel.SetActive(false);
         if (leaderboardPanel != null) leaderboardPanel.SetActive(false);
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
     }
@@ -114,7 +82,7 @@ public class LeaderboardMenuScript : MonoBehaviour
 
         UpdateTitle();
 
-        List<LeaderboardStorage.Entry> scores = LeaderboardStorage.LoadSorted(CurrentMode());
+        List<SaveLoadScript.ScoreEntry> scores = SaveLoadScript.LoadScores(CurrentMode());
 
         if (emptyMessage != null)
             emptyMessage.SetActive(scores.Count == 0);
@@ -152,7 +120,7 @@ public class LeaderboardMenuScript : MonoBehaviour
             : CurrentMode() + " Leaderboard";
     }
 
-    private void FillRow(GameObject row, int rank, LeaderboardStorage.Entry entry)
+    private void FillRow(GameObject row, int rank, SaveLoadScript.ScoreEntry entry)
     {
         TMP_Text[] texts = row.GetComponentsInChildren<TMP_Text>(true);
 

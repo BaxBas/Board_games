@@ -40,9 +40,8 @@ public class PlayerMovementScript : MonoBehaviour
     public int CurrentTileIndex { get; private set; } = 0;
     public bool IsMoving { get; private set; } = false;
 
-    // Turns left to roll a way out of jail. 0 = not in jail.
-    public int JailTurnsRemaining { get; private set; } = 0;
-    public bool IsInJail => JailTurnsRemaining > 0;
+    // The board's tiles, in walking order (used by JailScript to find the jail tile)
+    public Transform[] Tiles => tiles;
 
     // Free question skips collected from skip tiles (quiz scene)
     public int FreeSkips { get; private set; } = 0;
@@ -76,10 +75,13 @@ public class PlayerMovementScript : MonoBehaviour
 
     // Only exists in the quiz scene. If it's there, good tiles ask a question instead of boosting.
     private QuizScript quiz;
+    // Only exists in the quiz scene. Handles everything about jail.
+    private JailScript jail;
 
     void Awake()
     {
         quiz = FindFirstObjectByType<QuizScript>();
+        jail = FindFirstObjectByType<JailScript>();
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -100,21 +102,6 @@ public class PlayerMovementScript : MonoBehaviour
     {
         if (IsMoving || steps <= 0 || tiles == null || tiles.Length == 0)
             return;
-
-        // In jail: only a 1 or 6 frees the player (and they move that number).
-        // Any other roll uses up one attempt and the player stays where they are.
-        if (IsInJail)
-        {
-            if (System.Array.IndexOf(quiz.jailEscapeRolls, steps) >= 0)
-            {
-                JailTurnsRemaining = 0;
-            }
-            else
-            {
-                JailTurnsRemaining--;
-                return;
-            }
-        }
 
         StartCoroutine(MoveRoutine(steps));
     }
@@ -180,21 +167,18 @@ public class PlayerMovementScript : MonoBehaviour
 
         BadTileCount++;
 
-        int jail = FindJailTileIndex();
-        if (jail < 0)
-        {
-            Debug.LogWarning("PlayerMovementScript: no jail (bad) tile found on the board.");
-            yield break;
-        }
+        if (jail != null)
+            yield return jail.SendToJail(this);
+        else
+            Debug.LogWarning("PlayerMovementScript: there is no JailScript in the scene, so the player wasn't sent to jail.");
+    }
 
-        JailTurnsRemaining = quiz.jailTurns;
-
-        if (jail != CurrentTileIndex)
-        {
-            SetWalking(true);
-            yield return MoveStraightTo(tiles[jail].position + tileOffset, quiz.jailMoveDuration);
-            CurrentTileIndex = jail;
-        }
+    // Moves in a straight line to a tile in a fixed time, ignoring the tiles in between
+    public IEnumerator DashToTile(int tileIndex, float duration)
+    {
+        SetWalking(true);
+        yield return MoveStraightTo(tiles[tileIndex].position + tileOffset, duration);
+        CurrentTileIndex = tileIndex;
     }
 
     // Moves in a straight line to the target in a fixed time, ignoring the tiles in between
@@ -217,16 +201,6 @@ public class PlayerMovementScript : MonoBehaviour
         }
 
         transform.position = target;
-    }
-
-    // The jail is the first tile with the bad material
-    private int FindJailTileIndex()
-    {
-        for (int i = 0; i < tiles.Length; i++)
-            if (GetTileType(tiles[i]) == TileType.Bad)
-                return i;
-
-        return -1;
     }
 
     // Walks tile by tile. Positive = forward, negative = backward. Stops at the board ends.

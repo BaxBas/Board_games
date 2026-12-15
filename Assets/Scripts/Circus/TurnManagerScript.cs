@@ -22,11 +22,6 @@ public class TurnManagerScript : MonoBehaviour
     [Tooltip("Shows the current player's bad tile count. If empty, it's added under the timer text.")]
     [SerializeField] private TMP_Text badTileText;
 
-    [Tooltip("The jail message text.")]
-    [SerializeField] private TMP_Text jailText;
-    [Tooltip("Optional: a panel around the jail text. If set, the whole panel is shown and hidden. Keep it inactive in the scene.")]
-    [SerializeField] private GameObject jailPanel;
-
     [Header("Leaderboard")]
     [Tooltip("Name the scores are saved under. Use \"Circus\" in the circus scene and \"Monopoly\" in the other one.")]
     [SerializeField] private string leaderboardGameMode = "Circus";
@@ -61,9 +56,8 @@ public class TurnManagerScript : MonoBehaviour
     private List<PlayerMovementScript> players;
     private List<PlayerStats> stats;
     private bool timing = false;
-    private bool showJailHint = false;
-    private bool jailWarningShown = false;
     private QuizScript quiz;
+    private JailScript jail;
     private int finishedCount = 0;
 
     public int CurrentPlayerIndex { get; private set; } = 0;
@@ -77,6 +71,7 @@ public class TurnManagerScript : MonoBehaviour
     {
         dice = FindFirstObjectByType<DiceRollScript>();
         quiz = FindFirstObjectByType<QuizScript>();
+        jail = FindFirstObjectByType<JailScript>();
     }
 
     void Update()
@@ -88,7 +83,6 @@ public class TurnManagerScript : MonoBehaviour
             stats[CurrentPlayerIndex].time += Time.deltaTime;
 
         UpdateTurnDisplay();
-        UpdateJailText();
     }
 
     public void StartGame(List<PlayerMovementScript> spawnedPlayers)
@@ -124,7 +118,7 @@ public class TurnManagerScript : MonoBehaviour
 
             // 1. Wait for the current player to click the dice (camera on the dice)
             if (cameraFollow != null) cameraFollow.FollowDice(dice.transform);
-            showJailHint = true;
+            if (jail != null) jail.ShowHint(player);
             dice.isRolling = false;
             dice.canReroll = false;
             dice.inputEnabled = true;
@@ -135,10 +129,14 @@ public class TurnManagerScript : MonoBehaviour
             yield return WaitForLanding();
 
             // 3. Move the current player (camera switches to them)
-            showJailHint = false;
+            if (jail != null) jail.HideHint();
             if (cameraFollow != null) cameraFollow.FollowPlayer(player.transform);
             if (int.TryParse(dice.diceFaceNumb, out int steps))
-                player.MoveSteps(steps);
+            {
+                // A jailed player only moves if this roll freed them
+                if (jail == null || jail.CanMove(player, steps))
+                    player.MoveSteps(steps);
+            }
             else
                 Debug.LogError("Could not read dice number from: " + dice.diceFaceNumb);
 
@@ -175,10 +173,10 @@ public class TurnManagerScript : MonoBehaviour
         List<int> points = ranking.Select(i => stats[i].points).ToList();
 
         // Save everyone's result for the leaderboard
-        List<LeaderboardStorage.Entry> entries = new List<LeaderboardStorage.Entry>();
+        List<SaveLoadScript.ScoreEntry> entries = new List<SaveLoadScript.ScoreEntry>();
         foreach (int i in ranking)
         {
-            entries.Add(new LeaderboardStorage.Entry
+            entries.Add(new SaveLoadScript.ScoreEntry
             {
                 playerName = players[i].PlayerName,
                 points = stats[i].points,
@@ -186,7 +184,7 @@ public class TurnManagerScript : MonoBehaviour
                 timeSeconds = stats[i].time
             });
         }
-        LeaderboardStorage.AddResults(entries, leaderboardGameMode);
+        SaveLoadScript.AddScores(entries, leaderboardGameMode);
 
         if (winScreen != null)
             winScreen.Show(names, points);
@@ -236,47 +234,6 @@ public class TurnManagerScript : MonoBehaviour
         else if (timerText != null)
         {
             timerText.text = time + "\n" + badCount;
-        }
-    }
-
-    private void UpdateJailText()
-    {
-        PlayerMovementScript current = players[CurrentPlayerIndex];
-        bool show = showJailHint && current.IsInJail;
-
-        // The panel (if there is one) is what gets switched on and off
-        GameObject target = jailPanel != null
-            ? jailPanel
-            : (jailText != null ? jailText.gameObject : null);
-
-        if (show && !jailWarningShown)
-        {
-            if (target == null)
-            {
-                Debug.LogWarning("TurnManager: a jailed player is rolling, but Jail Text / Jail Panel is not assigned.");
-                jailWarningShown = true;
-            }
-            else if (target.transform.parent != null && !target.transform.parent.gameObject.activeInHierarchy)
-            {
-                Debug.LogWarning("TurnManager: the jail message can't show because its parent object is inactive.");
-                jailWarningShown = true;
-            }
-        }
-
-        if (target == null) return;
-
-        if (target.activeSelf != show)
-            target.SetActive(show);
-
-        if (show && jailText != null)
-        {
-            int left = current.JailTurnsRemaining;
-            string rolls = quiz != null && quiz.jailEscapeRolls.Length > 0
-                ? string.Join(" or ", quiz.jailEscapeRolls)
-                : "1 or 6";
-
-            jailText.text = "Roll " + rolls + " to get free (" + left +
-                            (left == 1 ? " turn" : " turns") + " remaining in jail)";
         }
     }
 

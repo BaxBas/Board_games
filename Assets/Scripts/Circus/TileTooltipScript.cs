@@ -11,7 +11,7 @@ public class TileTooltipScript : MonoBehaviour
     [Tooltip("A tile is good or bad if its material name contains these words (not case sensitive). Same words as on the player prefab.")]
     [SerializeField] private string goodMaterialKeyword = "grass";
     [SerializeField] private string badMaterialKeyword = "bones";
-    [SerializeField] private string normalMaterialKeyword = "cobblestone";
+    [SerializeField] private string specialMaterialKeyword = "ice";
     [SerializeField] private string finishMaterialKeyword = "planks";
 
     [Header("Tooltip UI")]
@@ -26,7 +26,7 @@ public class TileTooltipScript : MonoBehaviour
     [TextArea(2, 4)]
     [SerializeField] private string badTileMessage = "Bad tile\nMove back 4 tiles and lose 3 points.";
     [TextArea(2, 4)]
-    [SerializeField] private string normalTileMessage = "Normal tile\nNothing happens when you step on it.";
+    [SerializeField] private string specialTileMessage = "Normal tile\nNothing happens when you step on it.";
     [TextArea(2, 4)]
     [SerializeField] private string finishTileMessage = "Finish tile\nFinish the game by reaching it.";
 
@@ -112,8 +112,8 @@ public class TileTooltipScript : MonoBehaviour
             return goodTileMessage;
         if (!string.IsNullOrEmpty(badMaterialKeyword) && matName.Contains(badMaterialKeyword.ToLower()))
             return badTileMessage;
-        if (!string.IsNullOrEmpty(normalMaterialKeyword) && matName.Contains(normalMaterialKeyword.ToLower()))
-            return normalTileMessage;
+        if (!string.IsNullOrEmpty(specialMaterialKeyword) && matName.Contains(specialMaterialKeyword.ToLower()))
+            return specialTileMessage;
         if (!string.IsNullOrEmpty(finishMaterialKeyword) && matName.Contains(finishMaterialKeyword.ToLower()))
             return finishTileMessage;
 
