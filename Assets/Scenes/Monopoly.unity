@@ -19698,14 +19698,14 @@ MonoBehaviour:
     - "katram mezglam ir ne vair\u0101k k\u0101 divi b\u0113rni"
     - "katram mezglam ir ne vair\u0101k k\u0101 divi vec\u0101ki"
     correctIndex: 2
-  - question: "K\u0101das b\u016Bs veselo main\u012Bgo a, b un c v\u0113rt\u012Bbas
-      p\u0113c dot\u0101\nC++/C#/Java/Python programmas fragmenta izpildes?\na =
-      6; b = 15; c = 4;\na = b / a; b = b % a; c = b % c;"
+  - question: "Sist\u0113mas att\u0113lojums, kas par\u0101da, k\u0101 programmat\u016Bras
+      pras\u012Bbas tiks implement\u0113tas konkr\u0113taj\u0101 realiz\u0101cijas
+      vid\u0113 ir..."
     answers:
-    - a = 2, b = 3, c = 3
-    - a = 3, b = 0, c = 3
-    - a = 3, b = 0, c = 0
-    - a = 2, b = 1, c = 1
+    - "pras\u012Bbu defin\u012Bcija"
+    - "funkcion\u0101l\u0101 specifik\u0101cija"
+    - "programmat\u016Bras pras\u012Bbu specifik\u0101cija"
+    - "programmat\u016Bras projekt\u0113juma apraksts"
     correctIndex: 3
   - question: "Kur\u0101 atmi\u0146as apgabal\u0101 glab\u0101j\u0101s dinamiskie
       main\u012Bgie?"
@@ -24051,8 +24051,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 70
-  m_fontSizeBase: 70
+  m_fontSize: 65
+  m_fontSizeBase: 65
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -24092,7 +24092,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &2137642103
